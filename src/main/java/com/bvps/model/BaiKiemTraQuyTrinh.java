@@ -1,5 +1,7 @@
 package com.bvps.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +23,7 @@ public class BaiKiemTraQuyTrinh {
 	// FK → BAIKIEMTRA
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "baiKiemTraId", nullable = false)
+	@JsonIgnore
 	private BaiKiemTra baiKiemTra;
 
 	// FK → QUYTRINH

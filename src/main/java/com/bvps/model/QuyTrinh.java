@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "QUYTRINH")
 @NoArgsConstructor
@@ -39,13 +41,17 @@ public class QuyTrinh {
 	@Column(name = "viTriLuu")
 	private String viTriLuu;
 
+	@Column(name = "duongDan")
+	private String duongDan;
+
 	@Column(name = "trangThai")
 	private Integer trangThai;
 
 	@OneToMany(mappedBy = "quyTrinh", fetch = FetchType.LAZY)
 	private List<CauHoi> cauHois;
 
-	@OneToMany(mappedBy = "quyTrinh", fetch = FetchType.LAZY)
+	@JsonIgnore
+	@ManyToMany(mappedBy = "quyTrinh", fetch = FetchType.LAZY)
 	private List<BaiKiemTraQuyTrinh> baiKiemTraQuyTrinhs;
 
 	@PrePersist
@@ -122,6 +128,14 @@ public class QuyTrinh {
 
 	public Integer getTrangThai() {
 		return trangThai;
+	}
+
+	public String getDuongDan() {
+		return duongDan;
+	}
+
+	public void setDuongDan(String duongDan) {
+		this.duongDan = duongDan;
 	}
 
 	public void setTrangThai(Integer trangThai) {

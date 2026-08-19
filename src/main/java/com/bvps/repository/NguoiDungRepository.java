@@ -15,6 +15,9 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Integer> {
 
 	@Query(value = "SELECT * FROM NguoiDung u WHERE u.taiKhoan =:taiKhoan", nativeQuery = true)
 	Optional<NguoiDung> findByTaiKhoan(String taiKhoan);
+	
+	@Query(value = "SELECT * FROM NGUOIDUNG WHERE NGUOIDUNG.xoa != 2 ORDER BY NGUOIDUNG.khoaPhongId ASC", nativeQuery = true)
+	public List<NguoiDung> getALLByKP();
 
 	boolean existsByTaiKhoan(String taiKhoan);
 

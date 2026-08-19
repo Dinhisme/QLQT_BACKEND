@@ -22,7 +22,7 @@ public class NguoiDungServiceImpl implements NguoiDungService {
 
 	@Override
 	public List<NguoiDung> findAll() {
-		return nguoiDungRepository.findAll();
+		return nguoiDungRepository.getALLByKP();
 	}
 
 	@Override
@@ -48,7 +48,6 @@ public class NguoiDungServiceImpl implements NguoiDungService {
 		if (nguoiDungRepository.existsByTaiKhoan(nguoiDung.getTaiKhoan())) {
 			throw new IllegalArgumentException("Tài khoản đã tồn tại: " + nguoiDung.getTaiKhoan());
 		}
-		nguoiDung.setXoa(0);
 		return nguoiDungRepository.save(nguoiDung);
 	}
 
@@ -59,6 +58,8 @@ public class NguoiDungServiceImpl implements NguoiDungService {
 		existing.setHoTen(nguoiDung.getHoTen());
 		existing.setRole(nguoiDung.getRole());
 		existing.setKhoaPhong(nguoiDung.getKhoaPhong());
+		existing.setXoa(nguoiDung.getXoa());
+		existing.setMatKhau(nguoiDung.getMatKhau());
 		// Không cho phép đổi tài khoản
 		return nguoiDungRepository.save(existing);
 	}
@@ -67,7 +68,7 @@ public class NguoiDungServiceImpl implements NguoiDungService {
 	@Transactional
 	public void softDelete(Integer id) {
 		NguoiDung existing = findById(id);
-		existing.setXoa(1);
+		existing.setXoa(2);
 		nguoiDungRepository.save(existing);
 	}
 

@@ -8,13 +8,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bvps.model.BaiKiemTra;
+import com.bvps.model.BaiKiemTraKhoaPhong;
 import com.bvps.model.BaiKiemTraQuyTrinh;
+import com.bvps.model.KhoaPhong;
 import com.bvps.model.QuyTrinh;
+import com.bvps.repository.BaiKiemTraKhoaPhongRepository;
 import com.bvps.repository.BaiKiemTraQuyTrinhRepository;
 import com.bvps.repository.BaiKiemTraRepository;
 import com.bvps.service.BaiKiemTraService;
+import com.bvps.service.KhoaPhongService;
 import com.bvps.service.QuyTrinhService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -23,12 +28,18 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 	@Autowired
 	private BaiKiemTraRepository baiKiemTraRepository;
-	
+
 	@Autowired
 	private BaiKiemTraQuyTrinhRepository baiKiemTraQuyTrinhRepository;
 	
 	@Autowired
+	private BaiKiemTraKhoaPhongRepository baiKiemTraKhoaPhongRepository;
+
+	@Autowired
 	private QuyTrinhService quyTrinhService;
+
+	@Autowired
+	private KhoaPhongService khoaPhongService;
 
 	@Override
 	public List<BaiKiemTra> findAll() {
@@ -43,25 +54,122 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 	@Override
 	@Transactional
-	public BaiKiemTra save(BaiKiemTra baiKiemTra) {
+	public BaiKiemTra saveWithQuyTrinhAndKhoaPhong(BaiKiemTra baiKiemTra, List<Integer> quyTrinhIds,
+			List<String> khoaPhongIds) {
+		// Tận dụng cascade = CascadeType.ALL:
+		// chỉ cần set list BaiKiemTraQuyTrinh vào BaiKiemTra rồi save 1 lần là xong
+		if (quyTrinhIds != null && !quyTrinhIds.isEmpty()) {
+			List<BaiKiemTraQuyTrinh> lienKets = new ArrayList<>();
+			for (int i = 0; i < quyTrinhIds.size(); i++) {
+				QuyTrinh quyTrinh = quyTrinhService.findById(quyTrinhIds.get(i));
+				BaiKiemTraQuyTrinh lienKet = new BaiKiemTraQuyTrinh();
+				lienKet.setBaiKiemTra(baiKiemTra);
+				lienKet.setQuyTrinh(quyTrinh);
+				lienKet.setThuTu(i + 1);
+				lienKets.add(lienKet);
+			}
+			baiKiemTra.setBaiKiemTraQuyTrinhs(lienKets);
+		}
+
+		if (khoaPhongIds != null && !khoaPhongIds.isEmpty()) {
+			List<BaiKiemTraKhoaPhong> lienKets = new ArrayList<>();
+			for (int i = 0; i < khoaPhongIds.size(); i++) {
+				KhoaPhong khoaPhong = khoaPhongService.findById(khoaPhongIds.get(i));
+				BaiKiemTraKhoaPhong lienKet = new BaiKiemTraKhoaPhong();
+				lienKet.setBaiKiemTra(baiKiemTra);
+				lienKet.setKhoaPhong(khoaPhong);
+				lienKets.add(lienKet);
+			}
+			baiKiemTra.setBaiKiemTraKhoaPhongs(lienKets);
+		}
+
+		// 1 lần save duy nhất — cascade tự lưu BaiKiemTraQuyTrinh
 		return baiKiemTraRepository.save(baiKiemTra);
 	}
 
 	@Override
 	@Transactional
-	public BaiKiemTra update(Integer id, BaiKiemTra baiKiemTra) {
-		BaiKiemTra existing = findById(id);
-		existing.setTenBaiKiem(baiKiemTra.getTenBaiKiem());
-		existing.setMoTa(baiKiemTra.getMoTa());
-		existing.setTrangThai(baiKiemTra.getTrangThai());
-		return baiKiemTraRepository.save(existing);
+	public BaiKiemTra updateWithQuyTrinhAndKhoaPhong(BaiKiemTra baiKiemTra, List<Integer> quyTrinhIds,
+			List<String> khoaPhongIds) {
+
+		Integer baiKiemTraId = baiKiemTra.getId();
+
+		// ==============================
+		// XÓA QUY TRÌNH CŨ
+		// ==============================
+
+		baiKiemTraQuyTrinhRepository.deleteByBaiKiemTraId(baiKiemTraId);
+
+		// ==============================
+		// XÓA KHOA PHÒNG CŨ
+		// ==============================
+
+		baiKiemTraKhoaPhongRepository.deleteByBaiKiemTraId(baiKiemTraId);
+
+		// ==============================
+		// THÊM QUY TRÌNH MỚI
+		// ==============================
+
+		List<BaiKiemTraQuyTrinh> lienKetQuyTrinhs = new ArrayList<>();
+
+		if (quyTrinhIds != null && !quyTrinhIds.isEmpty()) {
+
+			for (int i = 0; i < quyTrinhIds.size(); i++) {
+
+				Integer quyTrinhId = quyTrinhIds.get(i);
+
+				QuyTrinh quyTrinh = quyTrinhService.findById(quyTrinhId);
+
+				if (quyTrinh == null) {
+					continue;
+				}
+
+				BaiKiemTraQuyTrinh lienKet = new BaiKiemTraQuyTrinh();
+
+				lienKet.setBaiKiemTra(baiKiemTra);
+				lienKet.setQuyTrinh(quyTrinh);
+				lienKet.setThuTu(i + 1);
+
+				lienKetQuyTrinhs.add(lienKet);
+			}
+		}
+
+		baiKiemTra.setBaiKiemTraQuyTrinhs(lienKetQuyTrinhs);
+
+		// ==============================
+		// THÊM KHOA PHÒNG MỚI
+		// ==============================
+
+		List<BaiKiemTraKhoaPhong> lienKetKhoaPhongs = new ArrayList<>();
+
+		if (khoaPhongIds != null && !khoaPhongIds.isEmpty()) {
+
+			for (String khoaPhongId : khoaPhongIds) {
+
+				KhoaPhong khoaPhong = khoaPhongService.findById(khoaPhongId);
+
+				if (khoaPhong == null) {
+					continue;
+				}
+
+				BaiKiemTraKhoaPhong lienKet = new BaiKiemTraKhoaPhong();
+
+				lienKet.setBaiKiemTra(baiKiemTra);
+				lienKet.setKhoaPhong(khoaPhong);
+
+				lienKetKhoaPhongs.add(lienKet);
+			}
+		}
+
+		baiKiemTra.setBaiKiemTraKhoaPhongs(lienKetKhoaPhongs);
+
+		return baiKiemTraRepository.save(baiKiemTra);
 	}
 
 	@Override
 	@Transactional
 	public void delete(Integer id) {
-		BaiKiemTra existing = findById(id);
-		baiKiemTraRepository.delete(existing);
+		baiKiemTraRepository.delete(findById(id));
 	}
 
 	@Override
@@ -84,6 +192,9 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 		QuyTrinh quyTrinh = quyTrinhService.findById(quyTrinhId);
 
 		BaiKiemTraQuyTrinh lienKet = new BaiKiemTraQuyTrinh();
+		lienKet.setBaiKiemTra(baiKiemTra);
+		lienKet.setQuyTrinh(quyTrinh);
+		lienKet.setThuTu(thuTu != null ? thuTu : 0);
 		baiKiemTraQuyTrinhRepository.save(lienKet);
 	}
 
@@ -96,5 +207,11 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 	@Override
 	public List<BaiKiemTra> findChuaLamByNguoiDungId(Integer nguoiDungId) {
 		return baiKiemTraRepository.findChuaLamByNguoiDungId(nguoiDungId);
+	}
+
+	@Override
+	public BaiKiemTra save(BaiKiemTra baiKiemTra) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 }

@@ -47,7 +47,7 @@ public class CauHoi {
 	private DapAn dapAnDung;
 
 	// Danh sách tất cả đáp án của câu hỏi này
-	@OneToMany(mappedBy = "cauHoi", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "cauHoi", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	private List<DapAn> dapAns;
 
 	@OneToMany(mappedBy = "cauHoi", fetch = FetchType.LAZY)
@@ -108,7 +108,19 @@ public class CauHoi {
 	public void setQuyTrinh(QuyTrinh quyTrinh) {
 		this.quyTrinh = quyTrinh;
 	}
+	
+	public Integer getQuyTrinhGetId() {
+		return quyTrinh.getId();
+	}
 
+	public String getQuyTrinhGetSo() {
+		return quyTrinh.getSo();
+	}
+	
+	public String getQuyTrinhGetTen() {
+		return quyTrinh.getTenQuyTrinh();
+	}
+	
 	public DapAn getDapAnDung() {
 		return dapAnDung;
 	}

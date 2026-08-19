@@ -46,8 +46,21 @@ public class QuyTrinhController {
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Integer id) {
+	public ResponseEntity<?> delete(@PathVariable Integer id) {
+
+		QuyTrinh existing = quyTrinhService.findById(id);
+
+		if (existing == null) {
+			return ResponseEntity.notFound().build();
+		}
+
+		// Kiểm tra còn câu hỏi hay không
+		if (existing.getCauHois() != null && !existing.getCauHois().isEmpty()) {
+			return ResponseEntity.badRequest().body("Không thể xóa quy trình. Vui lòng xóa hết câu hỏi trước.");
+		}
+
 		quyTrinhService.delete(id);
+
 		return ResponseEntity.noContent().build();
 	}
 }

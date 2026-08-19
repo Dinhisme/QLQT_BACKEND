@@ -47,6 +47,10 @@ public class QuyTrinhServiceImpl implements QuyTrinhService {
 		existing.setLoaiQuyTrinh(quyTrinh.getLoaiQuyTrinh());
 		existing.setPhamVi(quyTrinh.getPhamVi());
 		existing.setViTriLuu(quyTrinh.getViTriLuu());
+
+		if (!quyTrinh.getDuongDan().equals("")) {
+			existing.setDuongDan(quyTrinh.getDuongDan());
+		}
 		existing.setTrangThai(quyTrinh.getTrangThai());
 		return quyTrinhRepository.save(existing);
 	}
@@ -67,4 +71,7 @@ public class QuyTrinhServiceImpl implements QuyTrinhService {
 	public List<QuyTrinh> findByBaiKiemTraId(Integer baiKiemTraId) {
 		return quyTrinhRepository.findByBaiKiemTraId(baiKiemTraId);
 	}
+	
+	
+	
 }

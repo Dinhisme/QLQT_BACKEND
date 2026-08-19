@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bvps.model.BaiKiemTra;
-import com.bvps.model.CauHoi;
 import com.bvps.model.DapAn;
 import com.bvps.model.KetQuaChiTiet;
 import com.bvps.model.KetQuaLamBai;
@@ -41,6 +40,11 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 
 	@Autowired
 	private CauHoiService cauHoiService;
+	
+	@Override
+	public List<KetQuaLamBai> findAll() {
+		return ketQuaLamBaiRepository.findAll();
+	}
 
 	@Override
 	public KetQuaLamBai findById(Integer id) {

@@ -2,10 +2,13 @@ package com.bvps.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -26,8 +29,13 @@ public class KhoaPhong {
 	@Column(name = "ten")
 	private String ten;
 
+	@JsonIgnore
 	@OneToMany(mappedBy = "khoaPhong", fetch = FetchType.LAZY)
 	private List<NguoiDung> nguoiDungs;
+
+	@JsonIgnore
+	@ManyToMany(mappedBy = "khoaPhong", fetch = FetchType.LAZY)
+	private List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs;
 
 	public String getId() {
 		return id;
@@ -51,6 +59,14 @@ public class KhoaPhong {
 
 	public void setNguoiDungs(List<NguoiDung> nguoiDungs) {
 		this.nguoiDungs = nguoiDungs;
+	}
+
+	public List<BaiKiemTraKhoaPhong> getBaiKiemTraKhoaPhongs() {
+		return baiKiemTraKhoaPhongs;
+	}
+
+	public void setBaiKiemTraKhoaPhongs(List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs) {
+		this.baiKiemTraKhoaPhongs = baiKiemTraKhoaPhongs;
 	}
 
 }

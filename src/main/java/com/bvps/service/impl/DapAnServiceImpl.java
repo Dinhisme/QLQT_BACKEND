@@ -22,7 +22,7 @@ public class DapAnServiceImpl implements DapAnService {
  
     @Override
     public List<DapAn> findByCauHoiId(Integer cauHoiId) {
-        return dapAnRepository.findByCauHoi_IdOrderByThuTu(cauHoiId);
+        return dapAnRepository.findByCauHoi_Id(cauHoiId);
     }
  
     @Override

@@ -8,12 +8,25 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.bvps.dto.CauHoiRequest;
+import com.bvps.dto.CauHoiUpdateRequest;
+import com.bvps.dto.DapAnRequest;
+import com.bvps.dto.DapAnUpdateRequest;
 import com.bvps.model.CauHoi;
 import com.bvps.model.DapAn;
+import com.bvps.model.QuyTrinh;
 import com.bvps.service.CauHoiService;
+import com.bvps.service.DapAnService;
 import com.bvps.service.QuyTrinhService;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cau-hoi")
@@ -25,6 +38,9 @@ public class CauHoiController {
 
 	@Autowired
 	private QuyTrinhService quyTrinhService;
+
+	@Autowired
+	private DapAnService dapAnService;
 
 	@GetMapping
 	public ResponseEntity<List<CauHoi>> findAll() {
@@ -48,12 +64,13 @@ public class CauHoiController {
 
 	@PostMapping
 	public ResponseEntity<CauHoi> create(@RequestBody CauHoiRequest request) {
+
 		// Map DTO → entity, load QuyTrinh thật từ DB
 		CauHoi cauHoi = new CauHoi();
 		cauHoi.setNoiDung(request.getNoiDung());
 		cauHoi.setLoaiCauHoi(request.getLoaiCauHoi());
-		cauHoi.setThuTu(request.getThuTu() != null ? request.getThuTu() : 0);
-		cauHoi.setTrangThai(request.getTrangThai() != null ? request.getTrangThai() : 1);
+		cauHoi.setThuTu(request.getThuTu());
+		cauHoi.setTrangThai(request.getTrangThai());
 		cauHoi.setQuyTrinh(quyTrinhService.findById(request.getQuyTrinhId()));
 
 		// Map danh sách đáp án DTO → entity
@@ -65,12 +82,65 @@ public class CauHoiController {
 		}).toList();
 
 		CauHoi saved = cauHoiService.saveWithDapAn(cauHoi, dapAns, request.getIndexDapAnDung());
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<CauHoi> update(@PathVariable Integer id, @RequestBody CauHoi cauHoi) {
-		return ResponseEntity.ok(cauHoiService.update(id, cauHoi));
+	public ResponseEntity<CauHoi> update(@PathVariable Integer id, @RequestBody CauHoiUpdateRequest request) {
+
+		// 1. Tìm câu hỏi hiện tại
+
+		CauHoi existing = cauHoiService.findById(id);
+
+		// 2. Cập nhật thông tin câu hỏi
+
+		existing.setNoiDung(request.getNoiDung());
+		existing.setLoaiCauHoi(request.getLoaiCauHoi());
+		existing.setThuTu(request.getThuTu());
+		existing.setTrangThai(request.getTrangThai());
+
+		existing.setQuyTrinh(quyTrinhService.findById(request.getQuyTrinhId()));
+
+		// 3. Cập nhật đáp án
+
+		List<DapAn> dapAns = request.getDapAns().stream().map(d -> {
+
+			DapAn da;
+
+			// Có ID → cập nhật đáp án cũ
+			if (d.getId() != null) {
+
+				da = dapAnService.findById(d.getId());
+
+				if (da == null) {
+					throw new IllegalArgumentException("Không tìm thấy đáp án ID: " + d.getId());
+				}
+
+			}
+			// Không có ID → tạo đáp án mới
+			else {
+				da = new DapAn();
+			}
+
+			da.setNoiDung(d.getNoiDung());
+
+			da.setThuTu(d.getThuTu() != null ? d.getThuTu() : 0);
+
+			da.setCauHoi(existing);
+
+			return da;
+
+		}).toList();
+
+		// 4. Lưu câu hỏi + đồng bộ đáp án
+
+		CauHoi saved = cauHoiService.updateWithDapAn(existing, dapAns, request.getIndexDapAnDung());
+
+		// 5. Trả kết quả
+
+		return ResponseEntity.status(HttpStatus.OK).body(saved);
+
 	}
 
 	@PatchMapping("/{cauHoiId}/dap-an-dung/{dapAnId}")
@@ -82,5 +152,52 @@ public class CauHoiController {
 	public ResponseEntity<Void> delete(@PathVariable Integer id) {
 		cauHoiService.delete(id);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping(value = "/import-excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<?> importExcel(@RequestParam("file") MultipartFile file,
+			@RequestParam("quyTrinhId") Integer quyTrinhId) {
+
+		try {
+
+			QuyTrinh quyTrinh = quyTrinhService.findById(quyTrinhId);
+
+			cauHoiService.importExcel(quyTrinh, file);
+
+			return ResponseEntity.ok(Map.of("success", true, "message", "Import câu hỏi thành công!"));
+
+		} catch (IllegalArgumentException e) {
+
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Map.of("success", false, "message", "Lỗi import Excel: " + e.getMessage()));
+		}
+	}
+
+	@PostMapping("/{id}/sao-chep")
+	public ResponseEntity<?> saoChep(@PathVariable Integer id) {
+
+		try {
+
+			CauHoi cauHoiMoi = cauHoiService.saoChep(id);
+
+			return ResponseEntity.status(HttpStatus.CREATED).body(cauHoiMoi);
+
+		} catch (IllegalArgumentException e) {
+
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+
+		} catch (Exception e) {
+
+			e.printStackTrace();
+
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(Map.of("success", false, "message", "Lỗi sao chép câu hỏi: " + e.getMessage()));
+		}
 	}
 }

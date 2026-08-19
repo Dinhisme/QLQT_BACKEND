@@ -28,9 +28,24 @@ public class BaiKiemTra {
 
 	@Column(name = "trangThai")
 	private Integer trangThai;
+	
+	@Column(name = "tronCauHoi")
+	private Integer tronCauHoi;
+
+	@Column(name = "thoiGianBatDau")
+	private LocalDateTime thoiGianBatDau;
+
+	@Column(name = "thoiGianKetThuc")
+	private LocalDateTime thoiGianKetThuc;
+
+	@Column(name = "thoiGianLamBai")
+	private Integer thoiGianLamBai;
 
 	@OneToMany(mappedBy = "baiKiemTra", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<BaiKiemTraQuyTrinh> baiKiemTraQuyTrinhs;
+
+	@OneToMany(mappedBy = "baiKiemTra", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs;
 
 	@OneToMany(mappedBy = "baiKiemTra", fetch = FetchType.LAZY)
 	private List<KetQuaLamBai> ketQuaLamBais;
@@ -79,8 +94,40 @@ public class BaiKiemTra {
 		return trangThai;
 	}
 
+	public Integer getTronCauHoi() {
+		return tronCauHoi;
+	}
+
+	public void setTronCauHoi(Integer tronCauHoi) {
+		this.tronCauHoi = tronCauHoi;
+	}
+
 	public void setTrangThai(Integer trangThai) {
 		this.trangThai = trangThai;
+	}
+
+	public LocalDateTime getThoiGianBatDau() {
+		return thoiGianBatDau;
+	}
+
+	public void setThoiGianBatDau(LocalDateTime thoiGianBatDau) {
+		this.thoiGianBatDau = thoiGianBatDau;
+	}
+
+	public LocalDateTime getThoiGianKetThuc() {
+		return thoiGianKetThuc;
+	}
+
+	public void setThoiGianKetThuc(LocalDateTime thoiGianKetThuc) {
+		this.thoiGianKetThuc = thoiGianKetThuc;
+	}
+
+	public Integer getThoiGianLamBai() {
+		return thoiGianLamBai;
+	}
+
+	public void setThoiGianLamBai(Integer thoiGianLamBai) {
+		this.thoiGianLamBai = thoiGianLamBai;
 	}
 
 	public List<BaiKiemTraQuyTrinh> getBaiKiemTraQuyTrinhs() {
@@ -89,6 +136,14 @@ public class BaiKiemTra {
 
 	public void setBaiKiemTraQuyTrinhs(List<BaiKiemTraQuyTrinh> baiKiemTraQuyTrinhs) {
 		this.baiKiemTraQuyTrinhs = baiKiemTraQuyTrinhs;
+	}
+
+	public List<BaiKiemTraKhoaPhong> getBaiKiemTraKhoaPhongs() {
+		return baiKiemTraKhoaPhongs;
+	}
+
+	public void setBaiKiemTraKhoaPhongs(List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs) {
+		this.baiKiemTraKhoaPhongs = baiKiemTraKhoaPhongs;
 	}
 
 	public List<KetQuaLamBai> getKetQuaLamBais() {

@@ -9,10 +9,12 @@ public interface BaiKiemTraService {
     List<BaiKiemTra> findAll();
  
     BaiKiemTra findById(Integer id);
+    
+    BaiKiemTra saveWithQuyTrinhAndKhoaPhong(BaiKiemTra baiKiemTra, List<Integer> quyTrinhIds, List<String> khoaPhongIds);
 
 	BaiKiemTra save(BaiKiemTra baiKiemTra);
  
-    BaiKiemTra update(Integer id, BaiKiemTra baiKiemTra);
+    BaiKiemTra updateWithQuyTrinhAndKhoaPhong(BaiKiemTra baiKiemTra, List<Integer> quyTrinhIds, List<String> khoaPhongIds);
  
     void delete(Integer id);
  

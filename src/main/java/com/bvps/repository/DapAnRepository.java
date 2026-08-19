@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface DapAnRepository extends JpaRepository<DapAn, Integer> {
 
-	List<DapAn> findByCauHoi_IdOrderByThuTu(Integer cauHoiId);
+	List<DapAn> findByCauHoi_Id(Integer cauHoiId);
 
 	void deleteByCauHoi_Id(Integer cauHoiId);
 }

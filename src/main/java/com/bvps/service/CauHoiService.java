@@ -1,9 +1,13 @@
 package com.bvps.service;
 
+import java.io.IOException;
 import java.util.List;
+
+import org.springframework.web.multipart.MultipartFile;
 
 import com.bvps.model.CauHoi;
 import com.bvps.model.DapAn;
+import com.bvps.model.QuyTrinh;
 
 public interface CauHoiService {
 
@@ -20,7 +24,7 @@ public interface CauHoiService {
 	 */
 	CauHoi saveWithDapAn(CauHoi cauHoi, List<DapAn> dapAns, int indexDapAnDung);
 
-	CauHoi update(Integer id, CauHoi cauHoi);
+	CauHoi updateWithDapAn(CauHoi cauHoi, List<DapAn> dapAns, int indexDapAnDung);
 
 	void delete(Integer id);
 
@@ -30,4 +34,8 @@ public interface CauHoiService {
 
 	/** Cập nhật đáp án đúng của câu hỏi */
 	CauHoi setDapAnDung(Integer cauHoiId, Integer dapAnId);
+
+	void importExcel(QuyTrinh quyTrinh, MultipartFile file) throws IOException;
+
+	CauHoi saoChep(Integer id);
 }

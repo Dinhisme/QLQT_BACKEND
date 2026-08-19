@@ -32,6 +32,7 @@ public class DapAn {
 	@JoinColumn(name = "cauHoiId", nullable = false)
 	private CauHoi cauHoi;
 
+	@JsonIgnore
 	@OneToMany(mappedBy = "dapAnChon", fetch = FetchType.LAZY)
 	private List<KetQuaChiTiet> ketQuaChiTiets;
 

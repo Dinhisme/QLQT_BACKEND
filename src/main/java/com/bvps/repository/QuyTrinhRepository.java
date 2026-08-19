@@ -11,7 +11,7 @@ import java.util.List;
 
 @Repository
 public interface QuyTrinhRepository extends JpaRepository<QuyTrinh, Integer> {
-
+	
 	List<QuyTrinh> findByTrangThai(Integer trangThai);
 
 	List<QuyTrinh> findByLoaiQuyTrinh(String loaiQuyTrinh);

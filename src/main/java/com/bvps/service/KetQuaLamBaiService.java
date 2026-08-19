@@ -7,6 +7,8 @@ import com.bvps.model.KetQuaLamBai;
 public interface KetQuaLamBaiService {
 
 	KetQuaLamBai findById(Integer id);
+	
+	List<KetQuaLamBai> findAll();
 
 	/**
 	 * Bắt đầu làm bài: tạo KetQuaLamBai và insert sẵn KetQuaChiTiet rỗng cho từng

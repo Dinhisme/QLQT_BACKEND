@@ -12,6 +12,7 @@ import com.bvps.repository.KhoaPhongRepository;
 import com.bvps.service.KhoaPhongService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +34,11 @@ public class KhoaPhongServiceImpl implements KhoaPhongService {
 	@Override
 	@Transactional
 	public KhoaPhong save(KhoaPhong khoaPhong) {
+
+		if (khoaPhongRepository.existsById(khoaPhong.getId())) {
+			throw new IllegalArgumentException("ID đã tồn tại: " + khoaPhong.getId());
+		}
+
 		return khoaPhongRepository.save(khoaPhong);
 	}
 
