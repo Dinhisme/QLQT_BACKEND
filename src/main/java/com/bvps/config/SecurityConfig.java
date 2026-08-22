@@ -31,7 +31,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "qlqt/auth/login").permitAll()
 						
 						// ADMIN
-						.requestMatchers("/api/quy-trinh").hasRole("ADMIN")
+//						.requestMatchers("/api/quy-trinh").hasRole("ADMIN")
 						
 						// ADMIN
 						.requestMatchers("/admin").hasRole("ADMIN")

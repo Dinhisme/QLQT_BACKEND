@@ -32,6 +32,8 @@ public class CauHoi {
 	@Column(name = "thuTu")
 	private Integer thuTu;
 
+	
+	//độ khó 
 	@Column(name = "trangThai")
 	private Integer trangThai;
 
@@ -50,6 +52,7 @@ public class CauHoi {
 	@OneToMany(mappedBy = "cauHoi", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
 	private List<DapAn> dapAns;
 
+	@JsonIgnore
 	@OneToMany(mappedBy = "cauHoi", fetch = FetchType.LAZY)
 	private List<KetQuaChiTiet> ketQuaChiTiets;
 

@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bvps.model.CauHoi;
+import com.bvps.model.QuyTrinh;
 
 import java.util.List;
 
@@ -23,10 +24,21 @@ public interface CauHoiRepository extends JpaRepository<CauHoi, Integer> {
 			    JOIN c.quyTrinh q
 			    JOIN q.baiKiemTraQuyTrinhs bkq
 			    WHERE bkq.baiKiemTra.id = :baiKiemTraId
-			      AND (c.trangThai = 1 OR c.trangThai IS NULL)
 			    ORDER BY bkq.thuTu, c.thuTu
 			""")
 	List<CauHoi> findByBaiKiemTraId(@Param("baiKiemTraId") Integer baiKiemTraId);
 
 	long countByQuyTrinh_Id(Integer quyTrinhId);
+	
+	@Query("""
+		    SELECT c FROM CauHoi c
+		    JOIN c.quyTrinh q
+		    JOIN q.khoaPhong k
+		    WHERE k.id =:khoaPhongId
+		""")
+	List<CauHoi> findByKP(@Param("khoaPhongId") String khoaPhongId);
+
+	
+	
+	
 }

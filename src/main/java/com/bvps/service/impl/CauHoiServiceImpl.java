@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,7 +17,6 @@ import com.bvps.repository.CauHoiRepository;
 import com.bvps.repository.DapAnRepository;
 import com.bvps.repository.QuyTrinhRepository;
 import com.bvps.service.CauHoiService;
-import com.bvps.service.QuyTrinhService;
 
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,8 +39,6 @@ public class CauHoiServiceImpl implements CauHoiService {
 	@Autowired
 	private DapAnRepository dapAnRepository;
 
-	@Autowired
-	private QuyTrinhRepository quyTrinhRepository;
 
 	@Override
 	public List<CauHoi> findAll() {
@@ -625,6 +621,12 @@ public class CauHoiServiceImpl implements CauHoiService {
 		}
 
 		return index;
+	}
+
+	@Override
+	public List<CauHoi> findByKP(String khoaPhongId) {
+		// TODO Auto-generated method stub
+		return cauHoiRepository.findByKP(khoaPhongId);
 	}
 
 }

@@ -13,6 +13,7 @@ import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+
 @Repository
 public interface KetQuaChiTietRepository extends JpaRepository<KetQuaChiTiet, Integer> {
 
@@ -21,6 +22,9 @@ public interface KetQuaChiTietRepository extends JpaRepository<KetQuaChiTiet, In
 	Optional<KetQuaChiTiet> findByKetQua_IdAndCauHoi_Id(Integer ketQuaId, Integer cauHoiId);
 
 	long countByKetQua_IdAndLaDung(Integer ketQuaId, Boolean laDung);
+	
+	@Query(value = "SELECT COUNT(kc.dapAnChonId) FROM KETQUA_CHITIET kc WHERE kc.ketQuaId =:ketQuaId", nativeQuery = true)
+	Integer soLuongCauLam(@Param("ketQuaId") Integer ketQuaId);
 
 	@Modifying
 	@Transactional

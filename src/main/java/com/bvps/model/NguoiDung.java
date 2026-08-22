@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "NGUOIDUNG")
 @NoArgsConstructor
@@ -35,6 +37,7 @@ public class NguoiDung {
 	@JoinColumn(name = "khoaPhongId", referencedColumnName = "id")
 	private KhoaPhong khoaPhong;
 
+//	@JsonIgnore
 	@OneToMany(mappedBy = "nguoiDung", fetch = FetchType.LAZY)
 	private List<KetQuaLamBai> ketQuaLamBais;
 

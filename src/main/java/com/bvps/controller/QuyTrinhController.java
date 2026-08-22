@@ -5,11 +5,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.bvps.dto.QuyTrinhSearch;
+import com.bvps.model.NguoiDung;
 import com.bvps.model.QuyTrinh;
+import com.bvps.security.JwtService;
+import com.bvps.service.NguoiDungService;
 import com.bvps.service.QuyTrinhService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -20,9 +26,50 @@ public class QuyTrinhController {
 	@Autowired
 	private QuyTrinhService quyTrinhService;
 
+	@Autowired
+	private JwtService authenticationService;
+
+	@Autowired
+	private NguoiDungService nguoiDungService;
+
 	@GetMapping
-	public ResponseEntity<List<QuyTrinh>> findAll() {
-		return ResponseEntity.ok(quyTrinhService.findAll());
+	public ResponseEntity<List<QuyTrinhSearch>> findAll() {
+
+		List<QuyTrinh> quyTrinhs = quyTrinhService.findAll();
+
+		List<QuyTrinhSearch> quyTrinhSearchs = new ArrayList<>();
+
+		for (QuyTrinh quyTrinh : quyTrinhs) {
+
+			QuyTrinhSearch quyTrinhSearch = new QuyTrinhSearch();
+
+			quyTrinhSearch.setId(quyTrinh.getId());
+			quyTrinhSearch.setSo(quyTrinh.getSo());
+			quyTrinhSearch.setTenQuyTrinh(quyTrinh.getTenQuyTrinh());
+			quyTrinhSearch.setLoaiQuyTrinh(quyTrinh.getLoaiQuyTrinh());
+			quyTrinhSearch.setNgayBanHanh(quyTrinh.getNgayBanHanh());
+			quyTrinhSearch.setTenKhoaPhong(quyTrinh.getKhoaPhong().getTen());
+			quyTrinhSearch.setPhamVi(quyTrinh.getPhamVi());
+			quyTrinhSearch.setViTriLuu(quyTrinh.getViTriLuu());
+			quyTrinhSearch.setDuongDan(quyTrinh.getDuongDan());
+			quyTrinhSearch.setTrangThai(quyTrinh.getTrangThai());
+
+			quyTrinhSearchs.add(quyTrinhSearch);
+		}
+
+		return ResponseEntity.ok(quyTrinhSearchs);
+	}
+
+	@GetMapping("/khoa-phong")
+	public ResponseEntity<List<QuyTrinh>> findAllByKP(@RequestHeader("Authorization") String token) {
+
+		String tokenRpl = token.replace("Bearer ", "");
+
+		String username = authenticationService.extractUsername(tokenRpl);
+
+		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
+
+		return ResponseEntity.ok(quyTrinhService.findByKP(nguoiDung.getKhoaPhong().getId()));
 	}
 
 	@GetMapping("/{id}")
@@ -36,7 +83,17 @@ public class QuyTrinhController {
 	}
 
 	@PostMapping
-	public ResponseEntity<QuyTrinh> create(@RequestBody QuyTrinh quyTrinh) {
+	public ResponseEntity<QuyTrinh> create(@RequestBody QuyTrinh quyTrinh,
+			@RequestHeader("Authorization") String token) {
+
+		String tokenRpl = token.replace("Bearer ", "");
+
+		String username = authenticationService.extractUsername(tokenRpl);
+
+		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
+
+		quyTrinh.setKhoaPhong(nguoiDung.getKhoaPhong());
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(quyTrinhService.save(quyTrinh));
 	}
 

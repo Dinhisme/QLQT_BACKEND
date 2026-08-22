@@ -71,6 +71,11 @@ public class QuyTrinhServiceImpl implements QuyTrinhService {
 	public List<QuyTrinh> findByBaiKiemTraId(Integer baiKiemTraId) {
 		return quyTrinhRepository.findByBaiKiemTraId(baiKiemTraId);
 	}
+
+	@Override
+	public List<QuyTrinh> findByKP(String khoaPhongId) {
+		return quyTrinhRepository.findByKP(khoaPhongId);
+	}
 	
 	
 	

@@ -25,11 +25,30 @@ public interface BaiKiemTraRepository extends JpaRepository<BaiKiemTra, Integer>
 
 	@Query("""
 			    SELECT b FROM BaiKiemTra b
-			    WHERE b.trangThai = 1
+			    JOIN b.baiKiemTraKhoaPhongs bk
+			    
+			    WHERE bk.khoaPhong.id IN(:khoaPhongId, 'all')
+			    
+			    AND b.trangThai = 1
 			      AND b.id NOT IN (
 			          SELECT kq.baiKiemTra.id FROM KetQuaLamBai kq
 			          WHERE kq.nguoiDung.id = :nguoiDungId
 			      )
 			""")
-	List<BaiKiemTra> findChuaLamByNguoiDungId(@Param("nguoiDungId") Integer nguoiDungId);
+	List<BaiKiemTra> findChuaLamByNguoiDungId(@Param("nguoiDungId") Integer nguoiDungId, @Param("khoaPhongId") String khoaPhongId);
+
+	@Query("""
+			    SELECT b FROM BaiKiemTra b
+			    JOIN b.baiKiemTraKhoaPhongs bk
+			    WHERE bk.khoaPhong.id IN(:khoaPhongId, 'all')
+
+			""")
+	List<BaiKiemTra> findBaiKiemTraByKP(@Param("khoaPhongId") String khoaPhongId); 
+
+	@Query("""
+			    SELECT b FROM BaiKiemTra b
+				WHERE b.khoaPhong.id = :khoaPhongId
+			""")
+	List<BaiKiemTra> findByKP(@Param("khoaPhongId") String khoaPhongId);
+
 }

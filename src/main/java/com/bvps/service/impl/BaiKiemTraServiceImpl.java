@@ -205,13 +205,24 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 	}
 
 	@Override
-	public List<BaiKiemTra> findChuaLamByNguoiDungId(Integer nguoiDungId) {
-		return baiKiemTraRepository.findChuaLamByNguoiDungId(nguoiDungId);
+	public List<BaiKiemTra> findChuaLamByNguoiDungId(Integer nguoiDungId, String khoaPhongId) {
+		return baiKiemTraRepository.findChuaLamByNguoiDungId(nguoiDungId, khoaPhongId);
 	}
 
 	@Override
 	public BaiKiemTra save(BaiKiemTra baiKiemTra) {
 		// TODO Auto-generated method stub
 		return null;
+	}
+
+	@Override
+	public List<BaiKiemTra> findByKP(String khoaPhongId) {
+		return baiKiemTraRepository.findByKP(khoaPhongId);
+	}
+
+	@Override
+	public List<BaiKiemTra> findBaiKiemTraByKP(String khoaPhongId) {
+
+		return baiKiemTraRepository.findBaiKiemTraByKP(khoaPhongId);
 	}
 }

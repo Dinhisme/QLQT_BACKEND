@@ -85,6 +85,7 @@ public class LoginController {
 		AuthenticationResponse response = new AuthenticationResponse();
 		response.setHoTen(user.getHoTen());
 		response.setRole(user.getRole());
+		response.setKhoaPhong(user.getKhoaPhong().getTen());
 		response.setToken(token);
 
 		return ResponseEntity.ok(response);

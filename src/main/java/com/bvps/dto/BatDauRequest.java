@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BatDauRequest {
 	private Integer baiKiemTraId;
-	private Integer nguoiDungId;
 
 	public Integer getBaiKiemTraId() {
 		return baiKiemTraId;
@@ -18,14 +17,6 @@ public class BatDauRequest {
 
 	public void setBaiKiemTraId(Integer baiKiemTraId) {
 		this.baiKiemTraId = baiKiemTraId;
-	}
-
-	public Integer getNguoiDungId() {
-		return nguoiDungId;
-	}
-
-	public void setNguoiDungId(Integer nguoiDungId) {
-		this.nguoiDungId = nguoiDungId;
 	}
 
 }

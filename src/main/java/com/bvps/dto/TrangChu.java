@@ -2,6 +2,7 @@ package com.bvps.dto;
 
 import java.util.List;
 
+import com.bvps.model.BaiKiemTra;
 import com.bvps.model.KetQuaLamBai;
 
 import lombok.AllArgsConstructor;
@@ -15,9 +16,10 @@ public class TrangChu {
 	private int soLuongQT;
 	private int soLuongCH;
 	private int soLuongBKT;
-	private int soLuongKQLB;
 
-	private List<KetQuaLamBai> listKq;
+	private List<BaiKiemTraTrangChu> listTongBktr;
+	private List<BaiKiemTraTrangChu> listTongBktrChuaLam;
+	private List<KetQuaBKTRResponse> listKq;
 
 	public int getSoLuongQT() {
 		return soLuongQT;
@@ -43,20 +45,30 @@ public class TrangChu {
 		this.soLuongBKT = soLuongBKT;
 	}
 
-	public List<KetQuaLamBai> getListKq() {
+	public List<KetQuaBKTRResponse> getListKq() {
 		return listKq;
 	}
 
-	public void setListKq(List<KetQuaLamBai> listKq) {
+	public void setListKq(List<KetQuaBKTRResponse> listKq) {
 		this.listKq = listKq;
 	}
 
-	public int getSoLuongKQLB() {
-		return soLuongKQLB;
+	public List<BaiKiemTraTrangChu> getListTongBktr() {
+		return listTongBktr;
 	}
 
-	public void setSoLuongKQLB(int soLuongKQLB) {
-		this.soLuongKQLB = soLuongKQLB;
+	public void setListTongBktr(List<BaiKiemTraTrangChu> listTongBktr) {
+		this.listTongBktr = listTongBktr;
 	}
+
+	public List<BaiKiemTraTrangChu> getListTongBktrChuaLam() {
+		return listTongBktrChuaLam;
+	}
+
+	public void setListTongBktrChuaLam(List<BaiKiemTraTrangChu> listTongBktrChuaLam) {
+		this.listTongBktrChuaLam = listTongBktrChuaLam;
+	}
+
+
 
 }

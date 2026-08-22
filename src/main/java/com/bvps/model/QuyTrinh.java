@@ -47,6 +47,11 @@ public class QuyTrinh {
 	@Column(name = "trangThai")
 	private Integer trangThai;
 
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "khoaPhongId", referencedColumnName = "id")
+	private KhoaPhong khoaPhong;
+
 	@OneToMany(mappedBy = "quyTrinh", fetch = FetchType.LAZY)
 	private List<CauHoi> cauHois;
 
@@ -140,6 +145,14 @@ public class QuyTrinh {
 
 	public void setTrangThai(Integer trangThai) {
 		this.trangThai = trangThai;
+	}
+
+	public KhoaPhong getKhoaPhong() {
+		return khoaPhong;
+	}
+
+	public void setKhoaPhong(KhoaPhong khoaPhong) {
+		this.khoaPhong = khoaPhong;
 	}
 
 	public List<CauHoi> getCauHois() {

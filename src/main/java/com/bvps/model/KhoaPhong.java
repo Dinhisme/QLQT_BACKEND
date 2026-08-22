@@ -34,6 +34,14 @@ public class KhoaPhong {
 	private List<NguoiDung> nguoiDungs;
 
 	@JsonIgnore
+	@OneToMany(mappedBy = "khoaPhong", fetch = FetchType.LAZY)
+	private List<QuyTrinh> quyTrinhs;
+
+	@JsonIgnore
+	@OneToMany(mappedBy = "khoaPhong", fetch = FetchType.LAZY)
+	private List<BaiKiemTra> baiKiemTras;
+
+	@JsonIgnore
 	@ManyToMany(mappedBy = "khoaPhong", fetch = FetchType.LAZY)
 	private List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs;
 
@@ -61,12 +69,28 @@ public class KhoaPhong {
 		this.nguoiDungs = nguoiDungs;
 	}
 
+	public List<QuyTrinh> getQuyTrinhs() {
+		return quyTrinhs;
+	}
+
+	public void setQuyTrinhs(List<QuyTrinh> quyTrinhs) {
+		this.quyTrinhs = quyTrinhs;
+	}
+
 	public List<BaiKiemTraKhoaPhong> getBaiKiemTraKhoaPhongs() {
 		return baiKiemTraKhoaPhongs;
 	}
 
 	public void setBaiKiemTraKhoaPhongs(List<BaiKiemTraKhoaPhong> baiKiemTraKhoaPhongs) {
 		this.baiKiemTraKhoaPhongs = baiKiemTraKhoaPhongs;
+	}
+
+	public List<BaiKiemTra> getBaiKiemTras() {
+		return baiKiemTras;
+	}
+
+	public void setBaiKiemTras(List<BaiKiemTra> baiKiemTras) {
+		this.baiKiemTras = baiKiemTras;
 	}
 
 }

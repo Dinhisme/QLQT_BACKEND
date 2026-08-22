@@ -5,6 +5,8 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "BAIKIEMTRA")
 @NoArgsConstructor
@@ -28,7 +30,7 @@ public class BaiKiemTra {
 
 	@Column(name = "trangThai")
 	private Integer trangThai;
-	
+
 	@Column(name = "tronCauHoi")
 	private Integer tronCauHoi;
 
@@ -40,6 +42,11 @@ public class BaiKiemTra {
 
 	@Column(name = "thoiGianLamBai")
 	private Integer thoiGianLamBai;
+
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "khoaPhongId", referencedColumnName = "id")
+	private KhoaPhong khoaPhong;
 
 	@OneToMany(mappedBy = "baiKiemTra", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	private List<BaiKiemTraQuyTrinh> baiKiemTraQuyTrinhs;
@@ -152,6 +159,14 @@ public class BaiKiemTra {
 
 	public void setKetQuaLamBais(List<KetQuaLamBai> ketQuaLamBais) {
 		this.ketQuaLamBais = ketQuaLamBais;
+	}
+
+	public KhoaPhong getKhoaPhong() {
+		return khoaPhong;
+	}
+
+	public void setKhoaPhong(KhoaPhong khoaPhong) {
+		this.khoaPhong = khoaPhong;
 	}
 
 }

@@ -15,11 +15,20 @@ public interface KetQuaLamBaiRepository extends JpaRepository<KetQuaLamBai, Inte
 
 	List<KetQuaLamBai> findByNguoiDung_Id(Integer nguoiDungId);
 
+	@Query("""
+			    SELECT kq FROM KetQuaLamBai kq
+				WHERE kq.baiKiemTra.khoaPhong.id =:khoaPhongId
+			""")
+	List<KetQuaLamBai> findByKhoaPhongId(String khoaPhongId);
+
 	List<KetQuaLamBai> findByBaiKiemTra_Id(Integer baiKiemTraId);
 
 	List<KetQuaLamBai> findByNguoiDung_IdAndTrangThai(Integer nguoiDungId, Integer trangThai);
 
 	Optional<KetQuaLamBai> findByNguoiDung_IdAndBaiKiemTra_Id(Integer nguoiDungId, Integer baiKiemTraId);
+
+	Optional<KetQuaLamBai> findByNguoiDung_IdAndBaiKiemTra_IdAndTrangThai(Integer nguoiDungId, Integer baiKiemTraId,
+			Integer trangThai);
 
 	boolean existsByNguoiDung_IdAndBaiKiemTra_Id(Integer nguoiDungId, Integer baiKiemTraId);
 

@@ -29,5 +29,9 @@ public interface BaiKiemTraService {
     void removeQuyTrinh(Integer baiKiemTraId, Integer quyTrinhId);
  
     /** Danh sách bài chưa làm của người dùng */
-    List<BaiKiemTra> findChuaLamByNguoiDungId(Integer nguoiDungId);
+    List<BaiKiemTra> findChuaLamByNguoiDungId(Integer nguoiDungId, String khoaPhongId);
+    
+    List<BaiKiemTra> findByKP(String khoaPhongId);
+    
+    List<BaiKiemTra> findBaiKiemTraByKP(String khoaPhongId);
 }

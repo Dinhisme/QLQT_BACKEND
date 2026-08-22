@@ -38,4 +38,6 @@ public interface CauHoiService {
 	void importExcel(QuyTrinh quyTrinh, MultipartFile file) throws IOException;
 
 	CauHoi saoChep(Integer id);
+	
+	List<CauHoi> findByKP(String khoaPhongId);
 }

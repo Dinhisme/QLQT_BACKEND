@@ -19,4 +19,6 @@ public interface QuyTrinhService {
 	List<QuyTrinh> search(String ten, String loai, Integer trangThai);
 
 	List<QuyTrinh> findByBaiKiemTraId(Integer baiKiemTraId);
+	
+	List<QuyTrinh> findByKP(String khoaPhongId);
 }

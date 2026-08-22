@@ -11,7 +11,7 @@ import java.util.List;
 
 @Repository
 public interface QuyTrinhRepository extends JpaRepository<QuyTrinh, Integer> {
-	
+
 	List<QuyTrinh> findByTrangThai(Integer trangThai);
 
 	List<QuyTrinh> findByLoaiQuyTrinh(String loaiQuyTrinh);
@@ -36,4 +36,11 @@ public interface QuyTrinhRepository extends JpaRepository<QuyTrinh, Integer> {
 			    ORDER BY bkq.thuTu
 			""")
 	List<QuyTrinh> findByBaiKiemTraId(@Param("baiKiemTraId") Integer baiKiemTraId);
+
+	@Query("""
+			    SELECT q FROM QuyTrinh q
+				WHERE q.khoaPhong.id = :khoaPhongId
+			""")
+	List<QuyTrinh> findByKP(@Param("khoaPhongId") String khoaPhongId);
+
 }

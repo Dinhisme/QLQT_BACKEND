@@ -7,7 +7,7 @@ import com.bvps.model.KetQuaLamBai;
 public interface KetQuaLamBaiService {
 
 	KetQuaLamBai findById(Integer id);
-	
+
 	List<KetQuaLamBai> findAll();
 
 	/**
@@ -30,4 +30,10 @@ public interface KetQuaLamBaiService {
 	List<KetQuaLamBai> getBangDiem(Integer baiKiemTraId);
 
 	Double getAvgDiem(Integer baiKiemTraId);
+
+	KetQuaLamBai findBaiDangLam(Integer baiKiemTraId, Integer nguoiDungId);
+	
+	Integer soLuongCauDaLam(Integer ketQuaId);
+	
+	List<KetQuaLamBai> findByKhoaPhongId(String khoaPhongId);
 }

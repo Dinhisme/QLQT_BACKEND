@@ -9,23 +9,21 @@ import org.springframework.web.bind.annotation.*;
 
 import com.bvps.dto.CauHoiRequest;
 import com.bvps.dto.CauHoiUpdateRequest;
-import com.bvps.dto.DapAnRequest;
-import com.bvps.dto.DapAnUpdateRequest;
 import com.bvps.model.CauHoi;
 import com.bvps.model.DapAn;
+import com.bvps.model.NguoiDung;
 import com.bvps.model.QuyTrinh;
+import com.bvps.security.JwtService;
 import com.bvps.service.CauHoiService;
 import com.bvps.service.DapAnService;
+import com.bvps.service.NguoiDungService;
 import com.bvps.service.QuyTrinhService;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -42,9 +40,28 @@ public class CauHoiController {
 	@Autowired
 	private DapAnService dapAnService;
 
+	@Autowired
+	private JwtService authenticationService;
+
+	@Autowired
+	private NguoiDungService nguoiDungService;
+
+	
 	@GetMapping
 	public ResponseEntity<List<CauHoi>> findAll() {
 		return ResponseEntity.ok(cauHoiService.findAll());
+	}
+	
+	@GetMapping("/khoa-phong")
+	public ResponseEntity<List<CauHoi>> findAllByKP(@RequestHeader("Authorization") String token) {
+
+		String tokenRpl = token.replace("Bearer ", "");
+
+		String username = authenticationService.extractUsername(tokenRpl);
+
+		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
+		
+		return ResponseEntity.ok(cauHoiService.findByKP(nguoiDung.getKhoaPhong().getId()));
 	}
 
 	@GetMapping("/{id}")

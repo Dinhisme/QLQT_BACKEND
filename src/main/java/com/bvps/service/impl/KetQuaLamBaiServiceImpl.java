@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bvps.model.BaiKiemTra;
+import com.bvps.model.CauHoi;
 import com.bvps.model.DapAn;
 import com.bvps.model.KetQuaChiTiet;
 import com.bvps.model.KetQuaLamBai;
@@ -21,6 +22,7 @@ import com.bvps.service.NguoiDungService;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +42,7 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 
 	@Autowired
 	private CauHoiService cauHoiService;
-	
+
 	@Override
 	public List<KetQuaLamBai> findAll() {
 		return ketQuaLamBaiRepository.findAll();
@@ -55,36 +57,75 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 	@Override
 	@Transactional
 	public KetQuaLamBai batDauLamBai(Integer baiKiemTraId, Integer nguoiDungId) {
-		if (ketQuaLamBaiRepository.existsByNguoiDung_IdAndBaiKiemTra_Id(nguoiDungId, baiKiemTraId)) {
-			throw new IllegalStateException("Người dùng đã làm bài kiểm tra này rồi");
+
+		// 1. Kiểm tra người dùng đã có kết quả cho bài này chưa
+		Optional<KetQuaLamBai> ketQuaOpt = ketQuaLamBaiRepository.findByNguoiDung_IdAndBaiKiemTra_Id(nguoiDungId,
+				baiKiemTraId);
+
+
+		// 2. Nếu đã có kết quả
+		if (ketQuaOpt.isPresent()) {
+
+			KetQuaLamBai ketQua = ketQuaOpt.get();
+
+			if (ketQua.getTrangThai() == 0) {
+
+				// Người dùng đã bắt đầu trước đó
+				// nhưng thoát khỏi trang
+				// => trả lại phiên cũ
+
+				return ketQua;
+			}
+
+			// ============================
+			// ĐÃ NỘP
+			// ============================
+			if (ketQua.getTrangThai() == 1) {
+
+				throw new IllegalStateException("Bạn đã nộp bài kiểm tra này rồi!");
+			}
+		}
+		
+
+		// 3. Lấy bài kiểm tra
+		BaiKiemTra baiKiemTra = baiKiemTraService.findById(baiKiemTraId);
+
+		if (baiKiemTra == null) {
+			throw new IllegalArgumentException("Không tìm thấy bài kiểm tra!");
 		}
 
-		BaiKiemTra baiKiemTra = baiKiemTraService.findById(baiKiemTraId);
+		// 4. Lấy người dùng
 		NguoiDung nguoiDung = nguoiDungService.findById(nguoiDungId);
 
-		KetQuaLamBai ketQua = new KetQuaLamBai();
-//        // 1. Tạo phiếu làm bài
-//        KetQuaLamBai ketQua = KetQuaLamBai.builder()
-//            .baiKiemTra(baiKiemTra)
-//            .nguoiDung(nguoiDung)
-//            .thoiGianBat(LocalDateTime.now())
-//            .trangThai(0)
-//            .build();
+		if (nguoiDung == null) {
+			throw new IllegalArgumentException("Không tìm thấy người dùng!");
+		}
+
+		// 5. Tạo phiên làm bài mới
+		KetQuaLamBai ketQua = KetQuaLamBai.builder().baiKiemTra(baiKiemTra).nguoiDung(nguoiDung)
+				.thoiGianBat(LocalDateTime.now()).trangThai(0) // ĐANG LÀM
+				.build();
+
 		KetQuaLamBai savedKetQua = ketQuaLamBaiRepository.save(ketQua);
-// 
-//        // 2. Tạo sẵn dòng trả lời rỗng cho từng câu hỏi
-//        List<CauHoi> danhSachCauHoi = cauHoiService.findByBaiKiemTraId(baiKiemTraId);
-//        List<KetQuaChiTiet> chiTiets = danhSachCauHoi.stream()
-//            .map(cauHoi -> KetQuaChiTiet.builder()
-//                .ketQua(savedKetQua)
-//                .cauHoi(cauHoi)
-//                .dapAnChon(null)
-//                .laDung(null)
-//                .build())
-//            .toList();
-//        ketQuaChiTietRepository.saveAll(chiTiets);
+
+		// 6. Lấy danh sách câu hỏi
+		List<CauHoi> danhSachCauHoi = cauHoiService.findByBaiKiemTraId(baiKiemTraId);
+
+		// 7. Tạo các dòng kết quả chi tiết
+		List<KetQuaChiTiet> chiTiets = danhSachCauHoi.stream().map(cauHoi -> KetQuaChiTiet.builder().ketQua(savedKetQua)
+				.cauHoi(cauHoi).dapAnChon(null).laDung(null).build()).toList();
+
+		ketQuaChiTietRepository.saveAll(chiTiets);
 
 		return savedKetQua;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public KetQuaLamBai findBaiDangLam(Integer baiKiemTraId, Integer nguoiDungId) {
+
+		return ketQuaLamBaiRepository.findByNguoiDung_IdAndBaiKiemTra_IdAndTrangThai(nguoiDungId, baiKiemTraId, 0)
+				.orElse(null);
 	}
 
 	@Override
@@ -136,7 +177,7 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 		// 3. Cập nhật phiếu làm bài
 		ketQua.setTongDiem((int) tongDiem);
 		ketQua.setThoiGianNop(LocalDateTime.now());
-		ketQua.setTrangThai(2); // đã chấm
+		ketQua.setTrangThai(1); // đã chấm
 		return ketQuaLamBaiRepository.save(ketQua);
 	}
 
@@ -158,5 +199,16 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 	@Override
 	public Double getAvgDiem(Integer baiKiemTraId) {
 		return ketQuaLamBaiRepository.avgDiemByBaiKiemTraId(baiKiemTraId);
+	}
+
+	@Override
+	public Integer soLuongCauDaLam(Integer ketQuaId) {
+		// TODO Auto-generated method stub
+		return ketQuaChiTietRepository.soLuongCauLam(ketQuaId);
+	}
+
+	@Override
+	public List<KetQuaLamBai> findByKhoaPhongId(String khoaPhongId) {
+		return ketQuaLamBaiRepository.findByKhoaPhongId(khoaPhongId);
 	}
 }

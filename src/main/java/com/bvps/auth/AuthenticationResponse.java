@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class AuthenticationResponse {
 	String hoTen;
 	String role;
+	String khoaPhong;
 	String token;
 
 	public String getHoTen() {
@@ -28,6 +29,14 @@ public class AuthenticationResponse {
 
 	public void setRole(String role) {
 		this.role = role;
+	}
+
+	public String getKhoaPhong() {
+		return khoaPhong;
+	}
+
+	public void setKhoaPhong(String khoaPhong) {
+		this.khoaPhong = khoaPhong;
 	}
 
 	public String getToken() {
