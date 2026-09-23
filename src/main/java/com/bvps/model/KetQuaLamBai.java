@@ -1,7 +1,6 @@
 package com.bvps.model;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,6 +15,9 @@ public class KetQuaLamBai {
 	@Column(name = "id")
 	private Integer id;
 
+	@Column(name = "thoiGianConLai")
+	private Integer thoiGianConLai;
+
 	@Column(name = "thoiGianBat", nullable = false)
 	private LocalDateTime thoiGianBat;
 
@@ -28,7 +30,7 @@ public class KetQuaLamBai {
 	private Integer tongDiem;
 
 	/**
-	 * 0: đang làm | 1: đã nộp | 2: đã chấm
+	 * 0: đang làm | 1: đã nộp | 2: đã chấm | 3: đã từ chối
 	 */
 	@Column(name = "trangThai")
 	private Integer trangThai;
@@ -53,9 +55,11 @@ public class KetQuaLamBai {
 	}
 
 	// ── All-args constructor dùng nội bộ bởi Builder ──
-	private KetQuaLamBai(Integer id, LocalDateTime thoiGianBat, LocalDateTime thoiGianNop, Integer tongDiem,
-			Integer trangThai, BaiKiemTra baiKiemTra, NguoiDung nguoiDung, List<KetQuaChiTiet> ketQuaChiTiets) {
+	private KetQuaLamBai(Integer id, Integer thoiGianConLai, LocalDateTime thoiGianBat, LocalDateTime thoiGianNop,
+			Integer tongDiem, Integer trangThai, BaiKiemTra baiKiemTra, NguoiDung nguoiDung,
+			List<KetQuaChiTiet> ketQuaChiTiets) {
 		this.id = id;
+		this.thoiGianConLai = thoiGianConLai;
 		this.thoiGianBat = thoiGianBat;
 		this.thoiGianNop = thoiGianNop;
 		this.tongDiem = tongDiem;
@@ -73,6 +77,7 @@ public class KetQuaLamBai {
 	public static class KetQuaLamBaiBuilder {
 
 		private Integer id;
+		private Integer thoiGianConLai;
 		private LocalDateTime thoiGianBat;
 		private LocalDateTime thoiGianNop;
 		private Integer tongDiem;
@@ -86,6 +91,11 @@ public class KetQuaLamBai {
 
 		public KetQuaLamBaiBuilder id(Integer id) {
 			this.id = id;
+			return this;
+		}
+
+		public KetQuaLamBaiBuilder thoiGianConLai(Integer thoiGianConLai) {
+			this.thoiGianConLai = thoiGianConLai;
 			return this;
 		}
 
@@ -125,8 +135,8 @@ public class KetQuaLamBai {
 		}
 
 		public KetQuaLamBai build() {
-			return new KetQuaLamBai(id, thoiGianBat, thoiGianNop, tongDiem, trangThai, baiKiemTra, nguoiDung,
-					ketQuaChiTiets);
+			return new KetQuaLamBai(id, thoiGianConLai, thoiGianBat, thoiGianNop, tongDiem, trangThai, baiKiemTra,
+					nguoiDung, ketQuaChiTiets);
 		}
 	}
 
@@ -144,6 +154,14 @@ public class KetQuaLamBai {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public Integer getThoiGianConLai() {
+		return thoiGianConLai;
+	}
+
+	public void setThoiGianConLai(Integer thoiGianConLai) {
+		this.thoiGianConLai = thoiGianConLai;
 	}
 
 	public LocalDateTime getThoiGianBat() {
@@ -184,11 +202,11 @@ public class KetQuaLamBai {
 	public BaiKiemTra getBaiKiemTra() {
 		return baiKiemTra;
 	}
-	
+
 	public String getTenBaiKiemTra() {
 		return baiKiemTra.getTenBaiKiem();
 	}
-	
+
 	public Integer getTongSoCauHoi() {
 		int tongSoCauHoi = 0;
 		for (BaiKiemTraQuyTrinh item : baiKiemTra.getBaiKiemTraQuyTrinhs()) {
@@ -197,13 +215,14 @@ public class KetQuaLamBai {
 
 			tongSoCauHoi = tongSoCauHoi + quyTrinh.getCauHois().size();
 		}
-		
+
 		return tongSoCauHoi;
 	}
-	
+
 	public Integer getThoiGianLamBai() {
-		return baiKiemTra.getThoiGianLamBai();	}
-	
+		return baiKiemTra.getThoiGianLamBai();
+	}
+
 	public void setBaiKiemTra(BaiKiemTra baiKiemTra) {
 		this.baiKiemTra = baiKiemTra;
 	}
@@ -211,11 +230,11 @@ public class KetQuaLamBai {
 	public NguoiDung getNguoiDung() {
 		return nguoiDung;
 	}
-	
+
 	public String getTenNguoiThi() {
 		return nguoiDung.getHoTen();
 	}
-	
+
 	public String getKhoaPhongNguoiThi() {
 		return nguoiDung.getKhoaPhong().getTen();
 	}

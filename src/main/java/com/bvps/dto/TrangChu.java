@@ -2,9 +2,6 @@ package com.bvps.dto;
 
 import java.util.List;
 
-import com.bvps.model.BaiKiemTra;
-import com.bvps.model.KetQuaLamBai;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

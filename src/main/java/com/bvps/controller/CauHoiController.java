@@ -46,12 +46,6 @@ public class CauHoiController {
 	@Autowired
 	private NguoiDungService nguoiDungService;
 
-	
-	@GetMapping
-	public ResponseEntity<List<CauHoi>> findAll() {
-		return ResponseEntity.ok(cauHoiService.findAll());
-	}
-	
 	@GetMapping("/khoa-phong")
 	public ResponseEntity<List<CauHoi>> findAllByKP(@RequestHeader("Authorization") String token) {
 
@@ -60,23 +54,8 @@ public class CauHoiController {
 		String username = authenticationService.extractUsername(tokenRpl);
 
 		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
-		
+
 		return ResponseEntity.ok(cauHoiService.findByKP(nguoiDung.getKhoaPhong().getId()));
-	}
-
-	@GetMapping("/{id}")
-	public ResponseEntity<CauHoi> findById(@PathVariable Integer id) {
-		return ResponseEntity.ok(cauHoiService.findById(id));
-	}
-
-	@GetMapping("/quy-trinh/{quyTrinhId}")
-	public ResponseEntity<List<CauHoi>> findByQuyTrinhId(@PathVariable Integer quyTrinhId) {
-		return ResponseEntity.ok(cauHoiService.findByQuyTrinhId(quyTrinhId));
-	}
-
-	@GetMapping("/bai-kiem-tra/{baiKiemTraId}")
-	public ResponseEntity<List<CauHoi>> findByBaiKiemTraId(@PathVariable Integer baiKiemTraId) {
-		return ResponseEntity.ok(cauHoiService.findByBaiKiemTraId(baiKiemTraId));
 	}
 
 	@PostMapping
@@ -160,15 +139,23 @@ public class CauHoiController {
 
 	}
 
-	@PatchMapping("/{cauHoiId}/dap-an-dung/{dapAnId}")
-	public ResponseEntity<CauHoi> setDapAnDung(@PathVariable Integer cauHoiId, @PathVariable Integer dapAnId) {
-		return ResponseEntity.ok(cauHoiService.setDapAnDung(cauHoiId, dapAnId));
-	}
-
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Integer id) {
-		cauHoiService.delete(id);
-		return ResponseEntity.noContent().build();
+	public ResponseEntity<?> delete(@PathVariable Integer id) {
+
+		try {
+
+			cauHoiService.delete(id);
+
+			return ResponseEntity.noContent().build();
+
+		} catch (IllegalStateException e) {
+
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+
+		} catch (RuntimeException e) {
+
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+		}
 	}
 
 	@PostMapping(value = "/import-excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -217,4 +204,29 @@ public class CauHoiController {
 					.body(Map.of("success", false, "message", "Lỗi sao chép câu hỏi: " + e.getMessage()));
 		}
 	}
+
+//	@GetMapping
+//	public ResponseEntity<List<CauHoi>> findAll() {
+//		return ResponseEntity.ok(cauHoiService.findAll());
+//	}
+
+//	@GetMapping("/{id}")
+//	public ResponseEntity<CauHoi> findById(@PathVariable Integer id) {
+//		return ResponseEntity.ok(cauHoiService.findById(id));
+//	}
+
+//	@GetMapping("/quy-trinh/{quyTrinhId}")
+//	public ResponseEntity<List<CauHoi>> findByQuyTrinhId(@PathVariable Integer quyTrinhId) {
+//		return ResponseEntity.ok(cauHoiService.findByQuyTrinhId(quyTrinhId));
+//	}
+
+//	@GetMapping("/bai-kiem-tra/{baiKiemTraId}")
+//	public ResponseEntity<List<CauHoi>> findByBaiKiemTraId(@PathVariable Integer baiKiemTraId) {
+//		return ResponseEntity.ok(cauHoiService.findByBaiKiemTraId(baiKiemTraId));
+//	}
+
+//	@PatchMapping("/{cauHoiId}/dap-an-dung/{dapAnId}")
+//	public ResponseEntity<CauHoi> setDapAnDung(@PathVariable Integer cauHoiId, @PathVariable Integer dapAnId) {
+//		return ResponseEntity.ok(cauHoiService.setDapAnDung(cauHoiId, dapAnId));
+//	}
 }

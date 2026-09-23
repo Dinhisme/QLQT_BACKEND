@@ -16,10 +16,14 @@ public class KetQuaBKTRResponse {
 	private Integer soLuongCauHoi;
 
 	private Integer soLuongCauLam;
-
+	
 	private LocalDateTime thoiGianBat;
 
 	private LocalDateTime thoiGianNop;
+	
+	private Integer tongDiem;
+
+	private Integer trangThai;
 
 	public String getTenBaiKiem() {
 		return tenBaiKiem;
@@ -59,6 +63,22 @@ public class KetQuaBKTRResponse {
 
 	public void setThoiGianNop(LocalDateTime thoiGianNop) {
 		this.thoiGianNop = thoiGianNop;
+	}
+
+	public Integer getTongDiem() {
+		return tongDiem;
+	}
+
+	public void setTongDiem(Integer tongDiem) {
+		this.tongDiem = tongDiem;
+	}
+
+	public Integer getTrangThai() {
+		return trangThai;
+	}
+
+	public void setTrangThai(Integer trangThai) {
+		this.trangThai = trangThai;
 	}
 
 }

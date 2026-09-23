@@ -3,9 +3,6 @@ package com.bvps.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.bvps.model.KhoaPhong;
-import com.bvps.model.QuyTrinh;
-
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

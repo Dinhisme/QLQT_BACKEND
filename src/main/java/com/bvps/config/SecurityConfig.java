@@ -29,9 +29,18 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 
 						.requestMatchers(HttpMethod.POST, "qlqt/auth/login").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/khoa-phong").permitAll()
 						
 						// ADMIN
-//						.requestMatchers("/api/quy-trinh").hasRole("ADMIN")
+						.requestMatchers("/api/quy-trinh").hasRole("ADMIN")
+						.requestMatchers("/api/cau-hoi").hasRole("ADMIN")
+						.requestMatchers("/api/dap-an").hasRole("ADMIN")
+						.requestMatchers("/api/bai-kiem-tra").hasRole("ADMIN")
+						.requestMatchers("/api/ket-qua").hasRole("ADMIN")
+						.requestMatchers("/api/nguoi-dung").hasRole("ADMIN")
+						.requestMatchers("/api/khoa-phong").hasRole("ADMIN")
+						
+						
 						
 						// ADMIN
 						.requestMatchers("/admin").hasRole("ADMIN")

@@ -9,7 +9,7 @@ public class BatDauResponse {
 	/** Thời điểm bắt đầu thi (ISO-8601) */
 	private LocalDateTime thoiGianBat;
 
-	// ── Thông tin bài kiểm tra ─────────────────────────────
+	// ── Thông tin bài kiểm tra ──
 	private Integer baiKiemTraId;
 
 	/** Tên hiển thị trên header trang thi */
@@ -18,17 +18,19 @@ public class BatDauResponse {
 	/** Thời gian làm bài tính bằng phút – dùng để đếm ngược */
 	private Integer thoiGianPhut;
 
+	private Integer thoiGianConLai;
+
 	/** Tổng số câu hỏi – dùng cho thanh tiến độ */
 	private Integer tongSoCau;
 
 	/** Ngưỡng điểm đạt (%) – hiển thị ở sidebar "Điểm đạt: 80%" */
 	private Integer diemDatPhanTram;
 
-	// ── Thông tin người thi ────────────────────────────────
+	// ── Thông tin người thi ──
 	private String hoTenNguoiThi;
 	private String tenKhoaPhong;
 
-	// ── Danh sách câu hỏi ─────────────────────────────────
+	// ── Danh sách câu hỏi
 	/**
 	 * Thứ tự câu hỏi đã được random (nếu có). Mỗi CauHoiResponse gồm: id, nội dung,
 	 * chủ đề, độ khó, danh sách đáp án. KHÔNG chứa field "laDapAnDung" để tránh lộ
@@ -180,6 +182,14 @@ public class BatDauResponse {
 
 	public void setThoiGianPhut(Integer thoiGianPhut) {
 		this.thoiGianPhut = thoiGianPhut;
+	}
+
+	public Integer getThoiGianConLai() {
+		return thoiGianConLai;
+	}
+
+	public void setThoiGianConLai(Integer thoiGianConLai) {
+		this.thoiGianConLai = thoiGianConLai;
 	}
 
 	public Integer getTongSoCau() {

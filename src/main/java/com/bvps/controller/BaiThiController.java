@@ -1,0 +1,235 @@
+package com.bvps.controller;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.bvps.dto.BatDauRequest;
+import com.bvps.dto.BatDauResponse;
+import com.bvps.dto.ThoiGianConLaiDTO;
+import com.bvps.dto.TraLoiRequest;
+import com.bvps.dto.BatDauResponse.CauHoiResponse;
+import com.bvps.dto.BatDauResponse.DapAnResponse;
+import com.bvps.model.BaiKiemTra;
+import com.bvps.model.BaiKiemTraQuyTrinh;
+import com.bvps.model.CauHoi;
+import com.bvps.model.DapAn;
+import com.bvps.model.KetQuaChiTiet;
+import com.bvps.model.KetQuaLamBai;
+import com.bvps.model.NguoiDung;
+import com.bvps.model.QuyTrinh;
+import com.bvps.security.JwtService;
+import com.bvps.service.KetQuaChiTietService;
+import com.bvps.service.KetQuaLamBaiService;
+import com.bvps.service.NguoiDungService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/bai-thi")
+@RequiredArgsConstructor
+public class BaiThiController {
+
+	@Autowired
+	private JwtService authenticationService;
+
+	@Autowired
+	private NguoiDungService nguoiDungService;
+
+	@Autowired
+	private KetQuaLamBaiService ketQuaLamBaiService;
+
+	@Autowired
+	private KetQuaChiTietService ketQuaChiTietService;
+
+	// Bắt đầu làm bài
+	@PostMapping("/bat-dau")
+	public ResponseEntity<BatDauResponse> batDau(@RequestBody BatDauRequest request,
+			@RequestHeader("Authorization") String token) {
+
+		// 1. Xác định người dùng từ JWT
+		String username = authenticationService.extractUsername(token.replace("Bearer ", ""));
+		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
+
+		// 2. Tạo phiên thi (ghi DB) → trả về KetQuaLamBai đã có
+		// baiKiemTra và cauHois được fetch cùng (service lo phần này)
+		KetQuaLamBai ketQua = ketQuaLamBaiService.batDauLamBai(request.getBaiKiemTraId(), nguoiDung.getId());
+
+		// 3. Map sang BatDauResponse
+		BatDauResponse response = buildResponse(ketQua, nguoiDung);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	// Helper – map entity → DTO
+	private BatDauResponse buildResponse(KetQuaLamBai ketQua, NguoiDung nguoiDung) {
+
+		BaiKiemTra baiKiemTra = ketQua.getBaiKiemTra();
+
+		BatDauResponse res = new BatDauResponse();
+
+		// PHIÊN THI
+		res.setKetQuaLamBaiId(ketQua.getId());
+		res.setThoiGianBat(ketQua.getThoiGianBat());
+
+		// BÀI KIỂM TRA
+		res.setBaiKiemTraId(baiKiemTra.getId());
+		res.setTenBaiKiemTra(baiKiemTra.getTenBaiKiem());
+		res.setThoiGianPhut(baiKiemTra.getThoiGianLamBai());
+		res.setThoiGianConLai(ketQua.getThoiGianConLai());
+
+		// LẤY DANH SÁCH CÂU HỎI
+		List<CauHoi> cauHois = new ArrayList<>();
+
+		for (BaiKiemTraQuyTrinh item : baiKiemTra.getBaiKiemTraQuyTrinhs()) {
+
+			QuyTrinh quyTrinh = item.getQuyTrinh();
+
+			if (quyTrinh.getCauHois() != null) {
+				cauHois.addAll(quyTrinh.getCauHois());
+			}
+		}
+
+		// TRỘN CÂU HỎI
+		if (baiKiemTra.getTronCauHoi() != null && baiKiemTra.getTronCauHoi() == 1) {
+
+			Collections.shuffle(cauHois);
+		}
+
+		res.setTongSoCau(cauHois.size());
+
+		// NGƯỜI THI
+		res.setHoTenNguoiThi(nguoiDung.getHoTen());
+
+		res.setTenKhoaPhong(nguoiDung.getKhoaPhong() != null ? nguoiDung.getKhoaPhong().getTen() : null);
+
+		// MAP CÂU HỎI + ĐÁP ÁN
+		List<KetQuaChiTiet> chiTiets = ketQuaChiTietService.findByKetQuaId(ketQua.getId());
+
+		List<CauHoiResponse> cauHoiResponses = cauHois.stream().map(cauHoi -> {
+
+			CauHoiResponse response = mapCauHoi(cauHoi, baiKiemTra.getTronCauHoi());
+
+			chiTiets.stream().filter(ct -> ct.getCauHoi().getId().equals(cauHoi.getId())).findFirst().ifPresent(ct -> {
+
+				if (ct.getDapAnChon() != null) {
+					response.setDapAnChonId(ct.getDapAnChon().getId());
+				}
+			});
+
+			return response;
+
+		}).collect(Collectors.toList());
+
+		res.setCauHois(cauHoiResponses);
+
+		return res;
+	}
+
+	/**
+	 * Map CauHoi entity → CauHoiResponse Chỉ trả về id + noiDung + chuDe + doKho +
+	 * danh sách đáp án (id + noiDung). KHÔNG trả về laDapAnDung để tránh lộ đáp án
+	 * đúng cho client.
+	 */
+	private CauHoiResponse mapCauHoi(CauHoi cauHoi, Integer tronCauHoi) {
+
+		CauHoiResponse ch = new CauHoiResponse();
+
+		ch.setId(cauHoi.getId());
+		ch.setNoiDung(cauHoi.getNoiDung());
+
+		// ĐỘ KHÓ
+
+		String doKho = "";
+
+		switch (cauHoi.getTrangThai()) {
+
+		case 0:
+			doKho = "Dễ";
+			break;
+
+		case 1:
+			doKho = "Trung bình";
+			break;
+
+		case 2:
+			doKho = "Khó";
+			break;
+
+		default:
+			break;
+		}
+
+		ch.setChuDe(cauHoi.getLoaiCauHoi());
+		ch.setDoKho(doKho);
+
+		// LẤY ĐÁP ÁN
+		List<DapAn> dapAns = new ArrayList<>(cauHoi.getDapAns());
+
+		// TRỘN ĐÁP ÁN
+		// tronCauHoi = 1
+		if (tronCauHoi != null && tronCauHoi == 1) {
+			Collections.shuffle(dapAns);
+		}
+
+		// MAP ĐÁP ÁN
+		List<DapAnResponse> dapAnResponses = dapAns.stream().map(this::mapDapAn).collect(Collectors.toList());
+
+		ch.setDapAns(dapAnResponses);
+
+		return ch;
+	}
+
+	/**
+	 * Map DapAn entity → DapAnResponse CHỈ trả về id + noiDung, bỏ qua laDapAnDung.
+	 */
+	private DapAnResponse mapDapAn(DapAn dapAn) {
+		DapAnResponse da = new DapAnResponse();
+		da.setId(dapAn.getId());
+		da.setNoiDung(dapAn.getNoiDung());
+		return da;
+	}
+
+	// Trả lời câu hỏi
+	@PatchMapping("/{ketQuaId}/tra-loi")
+	public ResponseEntity<Void> traLoi(@PathVariable Integer ketQuaId, @RequestBody TraLoiRequest request) {
+		ketQuaLamBaiService.traLoi(ketQuaId, request.getCauHoiId(), request.getDapAnChonId());
+		return ResponseEntity.ok().build();
+	}
+
+	// Nộp bài
+	@PostMapping("/{ketQuaId}/nop-bai")
+	public ResponseEntity<KetQuaLamBai> nopBai(@PathVariable Integer ketQuaId) {
+
+		ketQuaLamBaiService.nopBai(ketQuaId);
+
+		return ResponseEntity.ok().build();
+	}
+
+	@PatchMapping("/luu-thoi-gian/{baiKiemTraId}")
+	public ResponseEntity<ThoiGianConLaiDTO> setTimeLeft(@PathVariable Integer baiKiemTraId,
+			@RequestBody ThoiGianConLaiDTO thoiGianConLaiDTO, @RequestHeader("Authorization") String token) {
+
+		String username = authenticationService.extractUsername(token.replace("Bearer ", ""));
+		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
+
+		KetQuaLamBai ketQua = ketQuaLamBaiService.findBaiDangLam(baiKiemTraId, nguoiDung.getId());
+
+		ketQuaLamBaiService.luuThoiGian(ketQua.getId(), thoiGianConLaiDTO.getThoiGianConLaiRequest());
+
+		return ResponseEntity.ok(thoiGianConLaiDTO);
+	}
+
+}

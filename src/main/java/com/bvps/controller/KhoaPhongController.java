@@ -7,11 +7,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.bvps.dto.BaiKiemTraResponse;
 import com.bvps.dto.KhoaPhongResponse;
 import com.bvps.model.BaiKiemTraKhoaPhong;
 import com.bvps.model.KhoaPhong;
-import com.bvps.model.QuyTrinh;
 import com.bvps.service.KhoaPhongService;
 
 import java.util.ArrayList;
@@ -56,10 +54,10 @@ public class KhoaPhongController {
 		return ResponseEntity.ok(khoaPhongResponses);
 	}
 
-	@GetMapping("/{id}")
-	public ResponseEntity<KhoaPhong> findById(@PathVariable String id) {
-		return ResponseEntity.ok(khoaPhongService.findById(id));
-	}
+//	@GetMapping("/{id}")
+//	public ResponseEntity<KhoaPhong> findById(@PathVariable String id) {
+//		return ResponseEntity.ok(khoaPhongService.findById(id));
+//	}
 
 	@PostMapping
 	public ResponseEntity<KhoaPhong> create(@RequestBody KhoaPhong khoaPhong) {

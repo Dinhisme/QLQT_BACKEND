@@ -15,6 +15,7 @@ import com.bvps.model.QuyTrinh;
 import com.bvps.repository.BaiKiemTraKhoaPhongRepository;
 import com.bvps.repository.BaiKiemTraQuyTrinhRepository;
 import com.bvps.repository.BaiKiemTraRepository;
+import com.bvps.repository.KetQuaLamBaiRepository;
 import com.bvps.service.BaiKiemTraService;
 import com.bvps.service.KhoaPhongService;
 import com.bvps.service.QuyTrinhService;
@@ -31,7 +32,7 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 	@Autowired
 	private BaiKiemTraQuyTrinhRepository baiKiemTraQuyTrinhRepository;
-	
+
 	@Autowired
 	private BaiKiemTraKhoaPhongRepository baiKiemTraKhoaPhongRepository;
 
@@ -40,6 +41,9 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 	@Autowired
 	private KhoaPhongService khoaPhongService;
+
+	@Autowired
+	private KetQuaLamBaiRepository ketQuaLamBaiRepository;
 
 	@Override
 	public List<BaiKiemTra> findAll() {
@@ -94,22 +98,13 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 		Integer baiKiemTraId = baiKiemTra.getId();
 
-		// ==============================
 		// XÓA QUY TRÌNH CŨ
-		// ==============================
-
 		baiKiemTraQuyTrinhRepository.deleteByBaiKiemTraId(baiKiemTraId);
 
-		// ==============================
 		// XÓA KHOA PHÒNG CŨ
-		// ==============================
-
 		baiKiemTraKhoaPhongRepository.deleteByBaiKiemTraId(baiKiemTraId);
 
-		// ==============================
 		// THÊM QUY TRÌNH MỚI
-		// ==============================
-
 		List<BaiKiemTraQuyTrinh> lienKetQuyTrinhs = new ArrayList<>();
 
 		if (quyTrinhIds != null && !quyTrinhIds.isEmpty()) {
@@ -136,10 +131,7 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 
 		baiKiemTra.setBaiKiemTraQuyTrinhs(lienKetQuyTrinhs);
 
-		// ==============================
 		// THÊM KHOA PHÒNG MỚI
-		// ==============================
-
 		List<BaiKiemTraKhoaPhong> lienKetKhoaPhongs = new ArrayList<>();
 
 		if (khoaPhongIds != null && !khoaPhongIds.isEmpty()) {
@@ -169,7 +161,19 @@ public class BaiKiemTraServiceImpl implements BaiKiemTraService {
 	@Override
 	@Transactional
 	public void delete(Integer id) {
-		baiKiemTraRepository.delete(findById(id));
+
+		BaiKiemTra baiKiemTra = baiKiemTraRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Không tìm thấy bài kiểm tra!"));
+
+		// Kiểm tra đã có người làm bài chưa
+		boolean daCoKetQua = ketQuaLamBaiRepository.existsByBaiKiemTra_Id(id);
+
+		if (daCoKetQua) {
+			throw new IllegalStateException("Bài kiểm tra đã có người tham gia, không thể xóa!");
+		}
+
+		// Nếu chưa có kết quả thì mới xóa
+		baiKiemTraRepository.delete(baiKiemTra);
 	}
 
 	@Override

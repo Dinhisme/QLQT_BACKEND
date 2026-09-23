@@ -20,6 +20,7 @@ import com.bvps.service.CauHoiService;
 import com.bvps.service.KetQuaLamBaiService;
 import com.bvps.service.NguoiDungService;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -62,7 +63,6 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 		Optional<KetQuaLamBai> ketQuaOpt = ketQuaLamBaiRepository.findByNguoiDung_IdAndBaiKiemTra_Id(nguoiDungId,
 				baiKiemTraId);
 
-
 		// 2. Nếu đã có kết quả
 		if (ketQuaOpt.isPresent()) {
 
@@ -77,15 +77,12 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 				return ketQua;
 			}
 
-			// ============================
 			// ĐÃ NỘP
-			// ============================
 			if (ketQua.getTrangThai() == 1) {
 
 				throw new IllegalStateException("Bạn đã nộp bài kiểm tra này rồi!");
 			}
 		}
-		
 
 		// 3. Lấy bài kiểm tra
 		BaiKiemTra baiKiemTra = baiKiemTraService.findById(baiKiemTraId);
@@ -103,7 +100,8 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 
 		// 5. Tạo phiên làm bài mới
 		KetQuaLamBai ketQua = KetQuaLamBai.builder().baiKiemTra(baiKiemTra).nguoiDung(nguoiDung)
-				.thoiGianBat(LocalDateTime.now()).trangThai(0) // ĐANG LÀM
+				.thoiGianBat(LocalDateTime.now()).trangThai(0).thoiGianConLai(baiKiemTra.getThoiGianLamBai() * 60) // ĐANG
+																													// LÀM
 				.build();
 
 		KetQuaLamBai savedKetQua = ketQuaLamBaiRepository.save(ketQua);
@@ -172,12 +170,29 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 		ketQuaChiTietRepository.saveAll(chiTiets);
 
 		// 2. Tính tổng điểm = số câu đúng
-		long tongDiem = chiTiets.stream().filter(ct -> Boolean.TRUE.equals(ct.getLaDung())).count();
+		long tongCauDung = chiTiets.stream().filter(ct -> Boolean.TRUE.equals(ct.getLaDung())).count();
+		long tongDiem = tongCauDung / ketQua.getTongSoCauHoi() * 100;
+
+		LocalDateTime thoiGianHienTai = LocalDateTime.now();
+
+		int soGiay = (int) Duration.between(ketQua.getThoiGianBat(), thoiGianHienTai).getSeconds();
+
+		System.out.println(soGiay + ": giây");
+
+		int timeLeft = ketQua.getBaiKiemTra().getThoiGianLamBai() * 60 - soGiay;
+
+		System.out.println(timeLeft + ": Thời gian còn lại");
 
 		// 3. Cập nhật phiếu làm bài
 		ketQua.setTongDiem((int) tongDiem);
 		ketQua.setThoiGianNop(LocalDateTime.now());
 		ketQua.setTrangThai(1); // đã chấm
+
+		if (timeLeft < 0) {
+			ketQua.setTrangThai(3);
+			ketQua.setTongDiem(0);
+		}
+
 		return ketQuaLamBaiRepository.save(ketQua);
 	}
 
@@ -211,4 +226,46 @@ public class KetQuaLamBaiServiceImpl implements KetQuaLamBaiService {
 	public List<KetQuaLamBai> findByKhoaPhongId(String khoaPhongId) {
 		return ketQuaLamBaiRepository.findByKhoaPhongId(khoaPhongId);
 	}
+
+	@Override
+	public KetQuaLamBai duyet(Integer id) {
+		KetQuaLamBai ketQuaLamBai = findById(id);
+		ketQuaLamBai.setTrangThai(2);
+
+		return ketQuaLamBaiRepository.save(ketQuaLamBai);
+	}
+
+	@Override
+	public KetQuaLamBai chinhSuaDiem(Integer id, Integer diemMoi) {
+		KetQuaLamBai ketQuaLamBai = findById(id);
+		ketQuaLamBai.setTongDiem(diemMoi);
+
+		return ketQuaLamBaiRepository.save(ketQuaLamBai);
+	}
+
+	@Override
+	public KetQuaLamBai tuChoi(Integer id) {
+		KetQuaLamBai ketQuaLamBai = findById(id);
+		ketQuaLamBai.setTrangThai(3);
+		ketQuaLamBai.setTongDiem(0);
+
+		return ketQuaLamBaiRepository.save(ketQuaLamBai);
+	}
+
+	@Override
+	public KetQuaLamBai moLai(Integer id) {
+		KetQuaLamBai ketQuaLamBai = findById(id);
+		ketQuaLamBai.setTrangThai(1);
+
+		return ketQuaLamBaiRepository.save(ketQuaLamBai);
+	}
+
+	@Override
+	public KetQuaLamBai luuThoiGian(Integer id, Integer timeLeft) {
+		KetQuaLamBai ketQuaLamBai = findById(id);
+		ketQuaLamBai.setThoiGianConLai(timeLeft);
+
+		return ketQuaLamBaiRepository.save(ketQuaLamBai);
+	}
+
 }

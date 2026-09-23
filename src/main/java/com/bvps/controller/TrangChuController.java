@@ -10,16 +10,15 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bvps.auth.AuthenticationResponse;
 import com.bvps.dto.BaiKiemTraTrangChu;
 import com.bvps.dto.KetQuaBKTRResponse;
 import com.bvps.dto.KhoaPhongResponse;
-import com.bvps.dto.QuyTrinhResponse;
 import com.bvps.dto.TrangChu;
 import com.bvps.model.BaiKiemTra;
 import com.bvps.model.BaiKiemTraKhoaPhong;
 import com.bvps.model.BaiKiemTraQuyTrinh;
 import com.bvps.model.KetQuaLamBai;
-import com.bvps.model.KhoaPhong;
 import com.bvps.model.NguoiDung;
 import com.bvps.model.QuyTrinh;
 import com.bvps.security.JwtService;
@@ -35,8 +34,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/trang-chu")
 @RequiredArgsConstructor
 public class TrangChuController {
-
-	private final BaiKiemTraController baiKiemTraController;
 
 	@Autowired
 	private JwtService authenticationService;
@@ -56,12 +53,25 @@ public class TrangChuController {
 	@Autowired
 	private KetQuaLamBaiService ketQuaLamBaiService;
 
-	TrangChuController(BaiKiemTraController baiKiemTraController) {
-		this.baiKiemTraController = baiKiemTraController;
+	@GetMapping("/verify-token")
+	public ResponseEntity<AuthenticationResponse> verifyToken(@RequestHeader("Authorization") String token) {
+
+		String username = authenticationService.extractUsername(token.replace("Bearer ", ""));
+
+		NguoiDung user = nguoiDungService.findByTaiKhoan(username);
+
+		AuthenticationResponse response = new AuthenticationResponse();
+		response.setHoTen(user.getHoTen());
+		response.setRole(user.getRole());
+		response.setKhoaPhong(user.getKhoaPhong().getTen());
+		response.setToken(token);
+
+		return ResponseEntity.ok(response);
+
 	}
 
 	public List<BaiKiemTraTrangChu> mappBaiKiemTraTrangChu(List<BaiKiemTra> baiKiemTras) {
-		
+
 		List<BaiKiemTraTrangChu> baiKiemTraTrangChus = new ArrayList<>();
 
 		for (BaiKiemTra baiKiemTra : baiKiemTras) {
@@ -98,16 +108,16 @@ public class TrangChuController {
 			}
 
 			baiKiemTraTrangChu.setKhoaPhongs(khoaPhongResponses);
-			
+
 			baiKiemTraTrangChus.add(baiKiemTraTrangChu);
 
 		}
-		
-		
+
 		return baiKiemTraTrangChus;
 	}
 
-	@GetMapping public ResponseEntity<TrangChu> getDataTrangChu(@RequestHeader("Authorization") String token) {
+	@GetMapping
+	public ResponseEntity<TrangChu> getDataTrangChu(@RequestHeader("Authorization") String token) {
 
 		String tokenRpl = token.replace("Bearer ", "");
 
@@ -122,36 +132,44 @@ public class TrangChuController {
 		trangChu.setSoLuongCH(cauHoiService.findByKP(nguoiDung.getKhoaPhong().getId()).size());
 		trangChu.setSoLuongBKT(baiKiemTraService.findByKP(nguoiDung.getKhoaPhong().getId()).size());
 
-		List<BaiKiemTra> baiKiemTraChuaLams = baiKiemTraService.findChuaLamByNguoiDungId(nguoiDung.getId(), nguoiDung.getKhoaPhong().getId());
+		List<BaiKiemTra> baiKiemTraChuaLams = baiKiemTraService.findChuaLamByNguoiDungId(nguoiDung.getId(),
+				nguoiDung.getKhoaPhong().getId());
 		List<BaiKiemTra> baiKiemTras = baiKiemTraService.findBaiKiemTraByKP(nguoiDung.getKhoaPhong().getId());
 
 		trangChu.setListTongBktrChuaLam(mappBaiKiemTraTrangChu(baiKiemTraChuaLams));
 		trangChu.setListTongBktr(mappBaiKiemTraTrangChu(baiKiemTras));
-		
+
 		List<KetQuaLamBai> ketQuaLamBais = ketQuaLamBaiService.findByNguoiDungId(nguoiDung.getId());
+
 		List<KetQuaBKTRResponse> bktrResponses = new ArrayList<>();
-		
-		for(KetQuaLamBai ketQuaLamBai: ketQuaLamBais) {
-			
+
+		for (KetQuaLamBai ketQuaLamBai : ketQuaLamBais) {
+
 			KetQuaBKTRResponse bktrResponse = new KetQuaBKTRResponse();
-			
+
 			bktrResponse.setTenBaiKiem(ketQuaLamBai.getBaiKiemTra().getTenBaiKiem());
-			
+
 			int tongSoCauHoi = 0;
 			for (BaiKiemTraQuyTrinh item : ketQuaLamBai.getBaiKiemTra().getBaiKiemTraQuyTrinhs()) {
 				QuyTrinh quyTrinh = item.getQuyTrinh();
 				tongSoCauHoi = tongSoCauHoi + quyTrinh.getCauHois().size();
 			}
 			bktrResponse.setSoLuongCauHoi(tongSoCauHoi);
-			
+
 			bktrResponse.setSoLuongCauLam(ketQuaLamBaiService.soLuongCauDaLam(ketQuaLamBai.getId()));
-			
+
 			bktrResponse.setThoiGianBat(ketQuaLamBai.getThoiGianBat());
 			bktrResponse.setThoiGianNop(ketQuaLamBai.getThoiGianNop());
-			
+
+			bktrResponse.setTrangThai(ketQuaLamBai.getTrangThai());
+			if (ketQuaLamBai.getTrangThai() == 2) {
+				bktrResponse.setTongDiem(ketQuaLamBai.getTongDiem());
+			} else {
+				bktrResponse.setTongDiem(0);
+			}
+
 			bktrResponses.add(bktrResponse);
 		}
-		
 
 		trangChu.setListKq(bktrResponses);
 

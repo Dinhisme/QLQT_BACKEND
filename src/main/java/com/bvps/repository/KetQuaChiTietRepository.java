@@ -16,6 +16,8 @@ import java.util.Optional;
 
 @Repository
 public interface KetQuaChiTietRepository extends JpaRepository<KetQuaChiTiet, Integer> {
+	
+	boolean existsByCauHoi_Id(Integer cauHoiId);
 
 	List<KetQuaChiTiet> findByKetQua_Id(Integer ketQuaId);
 

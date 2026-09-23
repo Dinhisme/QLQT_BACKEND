@@ -13,6 +13,8 @@ import java.util.Optional;
 @Repository
 public interface KetQuaLamBaiRepository extends JpaRepository<KetQuaLamBai, Integer> {
 
+	boolean existsByBaiKiemTra_Id(Integer baiKiemTraId);
+
 	List<KetQuaLamBai> findByNguoiDung_Id(Integer nguoiDungId);
 
 	@Query("""

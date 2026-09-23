@@ -5,17 +5,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.bvps.dto.QuyTrinhSearch;
 import com.bvps.model.NguoiDung;
 import com.bvps.model.QuyTrinh;
 import com.bvps.security.JwtService;
 import com.bvps.service.NguoiDungService;
 import com.bvps.service.QuyTrinhService;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -32,34 +30,6 @@ public class QuyTrinhController {
 	@Autowired
 	private NguoiDungService nguoiDungService;
 
-	@GetMapping
-	public ResponseEntity<List<QuyTrinhSearch>> findAll() {
-
-		List<QuyTrinh> quyTrinhs = quyTrinhService.findAll();
-
-		List<QuyTrinhSearch> quyTrinhSearchs = new ArrayList<>();
-
-		for (QuyTrinh quyTrinh : quyTrinhs) {
-
-			QuyTrinhSearch quyTrinhSearch = new QuyTrinhSearch();
-
-			quyTrinhSearch.setId(quyTrinh.getId());
-			quyTrinhSearch.setSo(quyTrinh.getSo());
-			quyTrinhSearch.setTenQuyTrinh(quyTrinh.getTenQuyTrinh());
-			quyTrinhSearch.setLoaiQuyTrinh(quyTrinh.getLoaiQuyTrinh());
-			quyTrinhSearch.setNgayBanHanh(quyTrinh.getNgayBanHanh());
-			quyTrinhSearch.setTenKhoaPhong(quyTrinh.getKhoaPhong().getTen());
-			quyTrinhSearch.setPhamVi(quyTrinh.getPhamVi());
-			quyTrinhSearch.setViTriLuu(quyTrinh.getViTriLuu());
-			quyTrinhSearch.setDuongDan(quyTrinh.getDuongDan());
-			quyTrinhSearch.setTrangThai(quyTrinh.getTrangThai());
-
-			quyTrinhSearchs.add(quyTrinhSearch);
-		}
-
-		return ResponseEntity.ok(quyTrinhSearchs);
-	}
-
 	@GetMapping("/khoa-phong")
 	public ResponseEntity<List<QuyTrinh>> findAllByKP(@RequestHeader("Authorization") String token) {
 
@@ -69,17 +39,11 @@ public class QuyTrinhController {
 
 		NguoiDung nguoiDung = nguoiDungService.findByTaiKhoan(username);
 
-		return ResponseEntity.ok(quyTrinhService.findByKP(nguoiDung.getKhoaPhong().getId()));
-	}
+		List<QuyTrinh> quyTrinhs = quyTrinhService.findByKP(nguoiDung.getKhoaPhong().getId());
 
-	@GetMapping("/{id}")
-	public ResponseEntity<QuyTrinh> findById(@PathVariable Integer id) {
-		return ResponseEntity.ok(quyTrinhService.findById(id));
-	}
+		Collections.reverse(quyTrinhs);
 
-	@GetMapping("/bai-kiem-tra/{baiKiemTraId}")
-	public ResponseEntity<List<QuyTrinh>> findByBaiKiemTraId(@PathVariable Integer baiKiemTraId) {
-		return ResponseEntity.ok(quyTrinhService.findByBaiKiemTraId(baiKiemTraId));
+		return ResponseEntity.ok(quyTrinhs);
 	}
 
 	@PostMapping
@@ -120,4 +84,14 @@ public class QuyTrinhController {
 
 		return ResponseEntity.noContent().build();
 	}
+
+//	@GetMapping("/{id}")
+//	public ResponseEntity<QuyTrinh> findById(@PathVariable Integer id) {
+//		return ResponseEntity.ok(quyTrinhService.findById(id));
+//	}
+
+//	@GetMapping("/bai-kiem-tra/{baiKiemTraId}")
+//	public ResponseEntity<List<QuyTrinh>> findByBaiKiemTraId(@PathVariable Integer baiKiemTraId) {
+//		return ResponseEntity.ok(quyTrinhService.findByBaiKiemTraId(baiKiemTraId));
+//	}
 }

@@ -7,6 +7,16 @@ import com.bvps.model.KetQuaLamBai;
 public interface KetQuaLamBaiService {
 
 	KetQuaLamBai findById(Integer id);
+	
+	KetQuaLamBai duyet(Integer id);
+	
+	KetQuaLamBai chinhSuaDiem(Integer id, Integer diemMoi);
+	
+	KetQuaLamBai tuChoi(Integer id);
+	
+	KetQuaLamBai moLai(Integer id);
+	
+	KetQuaLamBai luuThoiGian(Integer id, Integer timeLeft);
 
 	List<KetQuaLamBai> findAll();
 

@@ -12,7 +12,6 @@ import com.bvps.repository.KhoaPhongRepository;
 import com.bvps.service.KhoaPhongService;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +21,7 @@ public class KhoaPhongServiceImpl implements KhoaPhongService {
 
 	@Override
 	public List<KhoaPhong> findAll() {
-		return khoaPhongRepository.findAll();
+		return khoaPhongRepository.getALLBySort();
 	}
 
 	@Override

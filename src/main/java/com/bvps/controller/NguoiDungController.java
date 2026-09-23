@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.bvps.dto.BaiKiemTraResponse;
 import com.bvps.dto.KhoaPhongResponse;
 import com.bvps.dto.NguoiDungResponse;
 import com.bvps.model.NguoiDung;
@@ -54,15 +53,15 @@ public class NguoiDungController {
 		return ResponseEntity.ok(nguoiDungResponses);
 	}
 
-	@GetMapping("/{id}")
-	public ResponseEntity<NguoiDung> findById(@PathVariable Integer id) {
-		return ResponseEntity.ok(nguoiDungService.findById(id));
-	}
+//	@GetMapping("/{id}")
+//	public ResponseEntity<NguoiDung> findById(@PathVariable Integer id) {
+//		return ResponseEntity.ok(nguoiDungService.findById(id));
+//	}
 
-	@GetMapping("/tai-khoan/{taiKhoan}")
-	public ResponseEntity<NguoiDung> findByTaiKhoan(@PathVariable String taiKhoan) {
-		return ResponseEntity.ok(nguoiDungService.findByTaiKhoan(taiKhoan));
-	}
+//	@GetMapping("/tai-khoan/{taiKhoan}")
+//	public ResponseEntity<NguoiDung> findByTaiKhoan(@PathVariable String taiKhoan) {
+//		return ResponseEntity.ok(nguoiDungService.findByTaiKhoan(taiKhoan));
+//	}
 
 	public String encodeAsciiToHex(String input) {
 		StringBuilder hexResult = new StringBuilder();

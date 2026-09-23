@@ -6,7 +6,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bvps.model.CauHoi;
-import com.bvps.model.QuyTrinh;
 
 import java.util.List;
 

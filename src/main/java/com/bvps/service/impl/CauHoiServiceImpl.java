@@ -15,7 +15,7 @@ import com.bvps.model.DapAn;
 import com.bvps.model.QuyTrinh;
 import com.bvps.repository.CauHoiRepository;
 import com.bvps.repository.DapAnRepository;
-import com.bvps.repository.QuyTrinhRepository;
+import com.bvps.repository.KetQuaChiTietRepository;
 import com.bvps.service.CauHoiService;
 
 import org.apache.poi.ss.usermodel.*;
@@ -38,6 +38,9 @@ public class CauHoiServiceImpl implements CauHoiService {
 
 	@Autowired
 	private DapAnRepository dapAnRepository;
+	
+	@Autowired
+	private KetQuaChiTietRepository ketQuaChiTietRepository;
 
 
 	@Override
@@ -197,8 +200,25 @@ public class CauHoiServiceImpl implements CauHoiService {
 	@Override
 	@Transactional
 	public void delete(Integer id) {
-		CauHoi existing = findById(id);
-		cauHoiRepository.delete(existing);
+
+	    CauHoi cauHoi = cauHoiRepository.findById(id)
+	            .orElseThrow(() ->
+	                    new RuntimeException("Không tìm thấy câu hỏi!"));
+
+	    // Kiểm tra câu hỏi đã từng xuất hiện trong kết quả thi chưa
+	    boolean daSuDung = ketQuaChiTietRepository.existsByCauHoi_Id(id);
+
+	    if (daSuDung) {
+	        throw new IllegalStateException(
+	                "Câu hỏi đã được sử dụng trong kết quả kiểm tra, không thể xóa!"
+	        );
+	    }
+
+	    // Nếu chưa sử dụng thì xóa các đáp án trước
+	    dapAnRepository.deleteByCauHoi_Id(id);
+
+	    // Sau đó xóa câu hỏi
+	    cauHoiRepository.delete(cauHoi);
 	}
 
 	@Override

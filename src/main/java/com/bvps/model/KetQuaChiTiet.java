@@ -3,7 +3,6 @@ package com.bvps.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
-import lombok.*;
 
 @Entity
 @Table(name = "KETQUA_CHITIET", uniqueConstraints = @UniqueConstraint(name = "UQ_KQ_CauHoi", columnNames = { "ketQuaId",
